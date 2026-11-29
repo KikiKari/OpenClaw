@@ -70,7 +70,10 @@ def can_retry_failed(entry, phase, now=None):
     if (old, phase) in (('external', 'hybrid'), ('hybrid', 'local')):
         return True
     failed_at = entry.get('failed_at')
-    return (old == phase == 'local' and isinstance(failed_at, (int, float))
+    # Capacity rejection occurs before worker execution; retry after cooldown.
+    retryable_capacity = entry.get('failure_reason') == 'worker_capacity'
+    return (old == phase and (phase == 'local' or retryable_capacity)
+            and isinstance(failed_at, (int, float)) and not isinstance(failed_at, bool)
             and (time.time() if now is None else now) - failed_at >= 300)
 
 
