@@ -1,6 +1,6 @@
 ---
 name: script-abstractions-manager
-description: Port source files from the configured KikiKari repositories into ten model-generated language implementations. Use for operating, diagnosing, dry-running, or documenting the scheduled OpenClaw abstraction workflow and its gateway1-abstractions output branch.
+description: Port source files from the configured KikiKari repositories into sixteen model-generated language implementations. Use for operating, diagnosing, dry-running, or documenting the scheduled OpenClaw abstraction workflow and its gateway1-abstractions output branch.
 ---
 
 # Script Abstractions Manager
@@ -38,10 +38,10 @@ Run the bundled manager as the single implementation of this workflow:
 
 ## Zusammengeführter Katalog auf Vercel
 
-Der zusammengeführte Bestand aus `Projects@abstractions` und `OpenClaw@gateway1-abstractions` ist unter [abstractions-two.vercel.app](https://abstractions-two.vercel.app/) veröffentlicht. Das Vercel-Projekt `abstractions` verwendet `KikiKari/OpenClaw` und den Produktionsbranch `gateway1-abstractions`. Das Produktionsdeployment des Commits [`917ebb8`](https://github.com/KikiKari/OpenClaw/commit/917ebb8649543ac7e40df0448fba39d9c149cb21) wurde als READY und der Domain zugeordnet bestätigt; die [3D-Architektur](https://abstractions-two.vercel.app/3d.html) ist Teil des Deployments. Der Katalog umfasste bei diesem Stand 9.474 Dateien in zehn Sprachverzeichnissen. Der Abgleich erhielt alle Inhalte des Projects-Bestands: 132 zusätzliche Pfade und 39 abweichende Varianten wurden übernommen, 5.099 Dateien waren bytegleich. Diese Zahlen sind eine Momentaufnahme.
+Der zusammengeführte Bestand aus `Projects@abstractions` und `OpenClaw@gateway1-abstractions` ist unter [abstractions-two.vercel.app](https://abstractions-two.vercel.app/) veröffentlicht. Das Vercel-Projekt verwendet `KikiKari/OpenClaw` und den Produktionsbranch `gateway1-abstractions`. Die [3D-Architektur](https://abstractions-two.vercel.app/3d.html) ist Bestandteil des Katalogs. Der Katalog bietet Sprachfilter, Dateisuche und Quelltextansicht für die unterstützten Zielsprachen.
 
-Die Umstellung belegt weder einen neuen Managerlauf noch die fachliche Prüfung aller Übersetzungen. Die automatische Domainzuweisung ist aktiviert; die Vercel-Projekteinstellung weist `KikiKari/OpenClaw` und `gateway1-abstractions` als Git-Quelle und Produktionsbranch aus.
+## Aktuelle Produkt- und Betriebsreferenz
 
-## Betriebsstand 19.11.2026
+Der aktuelle Stand zu 16 Sprachen, dreiphasigen Modellketten, Projects, Gateway, Observer und Ausgabezweigen steht in [PRODUKT.md](../../docs/abstractions/PRODUKT.md).
 
-Node 1 gibt nach beendetem Worker mit `unknown` dessen Ausführungsplatz frei; der Versuch bleibt abfragbar und wird nicht automatisch neu versendet. Einzelheiten zu Prüfungen, Sicherungen und dem noch nicht installierten Actions-Entwurf stehen in `/home/openclaw/.openclaw/workspace/docs/abstractions/OPERATIONS.md`.
+Technische Gesamtübersicht: [Architektur und Betrieb](../../abstraction-manager/ARCHITEKTUR-UND-BETRIEB.md).
