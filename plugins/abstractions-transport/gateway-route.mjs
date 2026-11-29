@@ -2,6 +2,14 @@ const MAX_REQUEST = 2_000_000;
 const MAX_RESPONSE = 4_000_000;
 export const commandName = 'abstractions.translate.v1';
 
+// Windows is eligible only for the explicitly mapped Node 5 and only when
+// that exact paired host advertises the plugin command and may invoke it.
+function compatible(target, name) {
+  return Boolean(target?.connected &&
+    (target.platform === 'linux' || (name === 'node5' && target.platform === 'windows')) &&
+    target.commands?.includes(commandName) && target.invocableCommands?.includes(commandName));
+}
+
 async function invokeLocal(local, request) {
   if (process.env.ABSTRACTIONS_NODE !== 'node1' || !local.isAvailable()) throw new Error('local worker unavailable');
   let receive, response;
@@ -42,8 +50,7 @@ export function createGatewayHandler(api, local) {
             available.node_ids = {node1:'gateway-local'};
             for (const name of ['node2','node3','node4','node5','node6']) {
               const target = connected.find(item => item.nodeId === configured[name]);
-              available[name] = Boolean(target?.connected && target.platform === 'linux' &&
-                target.commands?.includes(commandName) && target.invocableCommands?.includes(commandName));
+              available[name] = compatible(target, name);
               if (available[name]) available.node_ids[name] = target.nodeId;
             }
             res.statusCode = 200; res.end(JSON.stringify({result: available})); return true;
@@ -58,8 +65,7 @@ export function createGatewayHandler(api, local) {
           if (name !== 'node1' && request.request.operation === 'execute') {
             const nodes = (await api.runtime.nodes.list({ connected: true })).nodes;
             const target = nodes.find(item => item.nodeId === nodeId);
-            if (!target?.connected || target.platform !== 'linux' ||
-                !target.commands?.includes(commandName) || !target.invocableCommands?.includes(commandName))
+            if (!compatible(target, name))
               throw new Error('node unavailable or incompatible');
           }
           let messages;
