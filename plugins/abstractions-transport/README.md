@@ -7,3 +7,5 @@ Jeder ausführende Host benötigt das Plugin, Python und den mitgelieferten Work
 ## Gateway-Stand 19.11.2026
 
 Die installierte Node-1-Version gibt einen Ausführungsplatz frei, nachdem ein Worker mit `unknown` beendet wurde. Der Versuch bleibt im Prozessspeicher abfragbar und wird nicht automatisch neu gesendet. Die Tests und Grenzen des Nachweises sind in `/home/openclaw/.openclaw/workspace/docs/abstractions/OPERATIONS.md` dokumentiert.
+
+[Architektur und Betrieb des Abstraction Managers](../../abstraction-manager/ARCHITEKTUR-UND-BETRIEB.md)
