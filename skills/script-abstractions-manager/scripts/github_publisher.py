@@ -3,8 +3,10 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import importlib.util
 import json
 import re
+import sqlite3
 import subprocess
 import tempfile
 from pathlib import Path
@@ -13,6 +15,88 @@ import urllib.parse
 import urllib.request
 
 LANGUAGES = frozenset({"perl5", "powershell", "perl6", "tcl", "javascript", "ruby", "python", "lua", "shell", "go", "java", "c", "cpp", "php", "fsharp", "css"})
+
+
+def flush_observer_outbox(state, save):
+    """Replay commit receipts without exposing provider credentials or logs."""
+    pending = state.setdefault("observer_commit_outbox", [])
+    if not isinstance(pending, list):
+        raise ValueError("invalid observer outbox")
+    if not pending:
+        return True
+    module_path = Path(__file__).resolve().parents[3] / "work/abstractions-observer/observation_queue.py"
+    try:
+        spec = importlib.util.spec_from_file_location("abstractions_observation_queue", module_path)
+        if spec is None or spec.loader is None:
+            return False
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        while pending:
+            module.enqueue("KikiKari/OpenClaw", pending[0], "gateway1-abstractions")
+            del pending[0]
+            save(state)
+        return True
+    except (OSError, ValueError, ImportError, RuntimeError, sqlite3.Error):
+        return False
+
+
+def remember_publication(response, state, save):
+    commit = response.get("commit") if isinstance(response, dict) else None
+    sha = commit.get("sha") if isinstance(commit, dict) else None
+    if not isinstance(sha, str) or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        raise ValueError("missing publication commit")
+    pending = state.setdefault("observer_commit_outbox", [])
+    if sha not in pending:
+        pending.append(sha)
+        save(state)
+    return flush_observer_outbox(state, save)
+
+
+def reconcile_uncertain(state, save, headers, opener):
+    """Recover commit identity after an interrupted Contents API response."""
+    pending = state.setdefault("observer_uncertain_publications", {})
+    if not isinstance(pending, dict):
+        raise ValueError("invalid uncertain publications")
+    base = "https://api.github.com/repos/KikiKari/OpenClaw/"
+    for name, digest in list(pending.items()):
+        try:
+            query = urllib.parse.urlencode({"sha": "gateway1-abstractions", "path": name, "per_page": 1})
+            request = urllib.request.Request(base + "commits?" + query, headers=headers)
+            with opener(request, timeout=60) as response:
+                commits = json.load(response)
+            if not commits:
+                # The write may not have reached GitHub. Keep its receipt for
+                # a later attempt; ordinary publication retry remains enabled.
+                continue
+            sha = commits[0].get("sha", "")
+            if not re.fullmatch(r"[0-9a-f]{40}", sha):
+                continue
+            url = base + "contents/" + urllib.parse.quote(name, safe="/") + "?ref=" + sha
+            with opener(urllib.request.Request(url, headers=headers), timeout=60) as response:
+                item = json.load(response)
+            if item.get("encoding") != "base64":
+                continue
+            data = base64.b64decode(item.get("content", ""))
+            if hashlib.sha256(data).hexdigest() != digest:
+                continue
+            remember_publication({"commit": {"sha": sha}}, state, save)
+            del pending[name]
+            save(state)
+        except (OSError, ValueError, TypeError, KeyError, urllib.error.URLError):
+            continue
+
+
+def mark_uncertain(name, digest, state, save):
+    markers = state.setdefault("observer_uncertain_publications", {})
+    if name in markers and markers[name] != digest:
+        raise ValueError("previous publication result remains unknown")
+    markers[name] = digest
+    save(state)
+
+
+def clear_uncertain(name, state, save):
+    state.setdefault("observer_uncertain_publications", {}).pop(name, None)
+    save(state)
 
 
 def synchronize_checkout(root, *, remote="https://github.com/KikiKari/OpenClaw.git",
@@ -65,7 +149,7 @@ def update_status_counts(path, revision, counts):
             "| Zielsprache | Dateien |", "|---|---:|"]
     rows.extend(f"| {language} | {counts[language]} |" for language in sorted(LANGUAGES))
     rows.extend([f"| **gesamt** | **{sum(counts.values())}** |", "", ""])
-    updated, count = re.subn(r"(?ms)^## Bestand\n.*?(?=^## Quellen\n)",
+    updated, count = re.subn(r"(?ms)^## Bestand\n.*?(?=^## (?:Geladene )?Quellen\n)",
                              lambda _: "\n".join(rows), text, count=1)
     if count != 1:
         raise ValueError("status inventory section missing")
@@ -84,16 +168,18 @@ def queue_artifact(state, root, path):
 
 
 def publish_pending(root, state, save, token, *, opener=urllib.request.urlopen, sync=None):
+    flush_observer_outbox(state, save)
     pending = state.get("ausstehende_veroeffentlichungen", {})
     if not isinstance(pending, dict):
         raise ValueError("invalid publication queue")
-    if not pending and sync is None:
+    if not pending and sync is None and not state.get("observer_uncertain_publications"):
         return True
     if not token or not token.strip():
         return False
     root = Path(root).resolve()
     headers = {"Authorization": "Bearer " + token.strip(), "Accept": "application/vnd.github+json",
                "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "abstractions-manager"}
+    reconcile_uncertain(state, save, headers, opener)
     success = True
     entries = sorted(list(pending.items()), key=lambda item: item[0] == 'STATUS.md')
     synced = False
@@ -139,8 +225,11 @@ def publish_pending(root, state, save, token, *, opener=urllib.request.urlopen, 
                 body = json.dumps({'message': 'Update abstraction status', 'branch': 'gateway1-abstractions',
                                    'content': base64.b64encode(data).decode('ascii'), 'sha': sha}).encode()
                 request = urllib.request.Request(endpoint, data=body, headers=headers, method='PUT')
+                mark_uncertain(name, expected, state, save)
                 with opener(request, timeout=60) as response:
-                    json.load(response)
+                    receipt = json.load(response)
+                remember_publication(receipt, state, save)
+                clear_uncertain(name, state, save)
             elif existing is not None and not same(existing):
                 # Independent managers can derive different results for one
                 # source. Preserve both without overwriting the remote file.
@@ -150,11 +239,15 @@ def publish_pending(root, state, save, token, *, opener=urllib.request.urlopen, 
                 if existing is not None and not same(existing):
                     raise ValueError("remote artifact conflict")
             if existing is None:
+                published_name = urllib.parse.unquote(endpoint.split("/contents/", 1)[1])
                 body = json.dumps({"message": "Publish script abstraction", "branch": "gateway1-abstractions",
                                    "content": base64.b64encode(data).decode("ascii")}).encode()
                 request = urllib.request.Request(endpoint, data=body, headers=headers, method="PUT")
+                mark_uncertain(published_name, expected, state, save)
                 with opener(request, timeout=60) as response:
-                    json.load(response)
+                    receipt = json.load(response)
+                remember_publication(receipt, state, save)
+                clear_uncertain(published_name, state, save)
             del pending[name]
             save(state)
         except (OSError, ValueError, TypeError, KeyError, urllib.error.URLError, subprocess.SubprocessError):
