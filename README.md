@@ -59,7 +59,7 @@ Die [interaktive 3D-Architektur](https://abstractions-two.vercel.app/3d.html), d
 
 Der Manager unterstützt 16 Zielsprachen: JavaScript, Perl 5, PowerShell, Python, Shell, Tcl, Raku, Ruby, Lua, Go, Java, C, C++, PHP, F# und CSS. Alle Projects-Branches dienen als Quellen; CSS berücksichtigt HTML mit vorhandenen Stilen.
 
-Übersetzungsaufträge verwenden über OpenRouter die Kette `qwen/qwen3-coder`, `deepseek/deepseek-chat-v3.1`, `z-ai/glm-4.6`, `mistralai/codestral-2508` und `qwen/qwen-2.5-coder-32b-instruct`. `ABSTRACTIONS_MODELL` ersetzt die Auswahl bei Bedarf. Der Schlüssel wird aus der Laufzeitumgebung gelesen.
+Die Übersetzung verwendet drei Modellphasen: eine externe Kette pro Node, einen hybriden Durchlauf und lokale Modelle für die verbleibende Zykluszeit, soweit der jeweilige Betriebsort lokale Modelle bereitstellt. Die Modellreihenfolgen und Node-Zuordnungen stehen in der [Abstraction Manager – Entwicklungsumgebung](https://app.notion.com/p/4168d8ad3db980e58e8ddf225d6d4aa0). `ABSTRACTIONS_MODELL` ersetzt bei Bedarf die Standardauswahl; Zugangsdaten stammen aus der Umgebung.
 
 `OpenClaw@gateway1` enthält Gateway-Manager und Transport. `Projects@abstractions` ist zusätzliche Arbeits- und Veröffentlichungsfläche; fehlende Übersetzungsinhalte werden einseitig unter Erhalt von Varianten nach `OpenClaw@gateway1-abstractions` übernommen. Der eigenständige Container arbeitet im Zwölf-Stunden-Takt, der Gateway-Manager im Sechs-Stunden-Takt und der Observer-Cron im Drei-Stunden-Takt.
 
@@ -92,7 +92,7 @@ Observer-Befunde aus Actions, Vercel und Anbieterantworten werden projektbezogen
 
 ## Abstraction Manager: Entwicklungs- und Betriebsstand (24.11.2026)
 
-Die Architektur verbindet die Spracherweiterung mit Projects, Gateway-Nodes und dem unabhängigen Observer. Der Runner erstellt einen commitgebundenen Quellenindex und Gateway-Auftrag; das Gateway verteilt Teilaufträge und der Runner prüft authentifizierte Ergebnisse. Die Modellkette über OpenRouter umfasst qwen/qwen3-coder, deepseek/deepseek-chat-v3.1, z-ai/glm-4.6, mistralai/codestral-2508 und qwen/qwen-2.5-coder-32b-instruct; `ABSTRACTIONS_MODELL` kann die Auswahl ersetzen.
+Die Architektur verbindet die Spracherweiterung mit Projects, Gateway-Nodes und dem unabhängigen Observer. Der Runner erstellt einen commitgebundenen Quellenindex und Gateway-Auftrag; das Gateway verteilt Teilaufträge und der Runner prüft authentifizierte Ergebnisse. Die Modellphasen und Reihenfolgen richten sich nach der verlinkten Entwicklungsumgebung; `ABSTRACTIONS_MODELL` kann die Auswahl ersetzen.
 
 Der Observer läuft über Cron und erfasst Lauf-, Node-, Dependabot- und Anbieterzustände einschließlich Transport-, Rate-, Nutzungs- und Billing-Grenzen. Befunde werden projektbezogen priorisiert und mit bestehenden Linear-Issues einschließlich abgeschlossener und duplizierter Einträge abgeglichen; die Observer-Entwicklung wird getrennt geführt. Projekt-Activity kann über bestehende Linear-Slack-Verknüpfungen weitergeleitet werden. Die konkrete Zustellung ist je Projekt zu belegen.
 
