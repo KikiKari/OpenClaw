@@ -97,8 +97,8 @@ export function createNodeCommand({ node, python, worker, spawnProcess = spawn,
     if (!available()) return reject('worker_unavailable');
     // A second attempt for the same job cannot silently run on this node.
     if ([...tasks.values()].some(task => task.jobId === job.job_id && task.status !== 'released')) return reject('worker_job_already_admitted');
-    if ([...tasks.values()].filter(task => task.status !== 'released' &&
-        !(task.status === 'unknown' && task.workerExited)).length >= 4)
+    if ([...tasks.values()].filter(task => task.status === 'running' ||
+        (task.status === 'unknown' && !task.workerExited)).length >= 4)
       return reject('worker_capacity');
     if (tasks.size >= 4096) {
       const released = [...tasks].find(([, task]) => task.status === 'released');
