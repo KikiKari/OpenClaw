@@ -15,18 +15,18 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | PowerShell | 2298 | `powershell/` |
 | Python | 2295 | `python/` |
 | Shell | 1628 | `shell/` |
-| Tcl | 2556 | `tcl/` |
+| Tcl | 2557 | `tcl/` |
 | Raku | 206 | `perl6/` |
-| Ruby | 699 | `ruby/` |
-| Lua | 688 | `lua/` |
-| Go | 436 | `go/` |
-| Java | 373 | `java/` |
+| Ruby | 700 | `ruby/` |
+| Lua | 689 | `lua/` |
+| Go | 437 | `go/` |
+| Java | 374 | `java/` |
 | C | 333 | `c/` |
 | C++ | 293 | `cpp/` |
 | PHP | 355 | `php/` |
 | F# | 331 | `fsharp/` |
 | CSS | 52 | `css/` |
-| **Gesamt** | **17060** | |
+| **Gesamt** | **17065** | |
 
 ## Vercel-Preview
 
