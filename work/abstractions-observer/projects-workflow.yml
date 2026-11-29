@@ -1,0 +1,108 @@
+name: Abstraktionen
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      prioritaet:
+        description: "Zu bearbeitende Stufe"
+        type: choice
+        options: [reihum, high, medium, low, alle]
+        default: reihum
+      anzahl:
+        description: "Hoechstzahl Quelldateien in diesem Lauf"
+        default: "20"
+
+concurrency:
+  group: abstraktionen
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+  statuses: read
+
+jobs:
+  uebersetzen:
+    name: Quellcode ueber Gateway-Nodes portieren
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    env:
+      ABSTRACTIONS_WORKSPACE: ${{ github.workspace }}/arbeit
+      GITHUB_TOKEN: ${{ github.token }}
+      RUNNER_COMPONENTS: ${{ github.workspace }}/runner/abstractions/runtime
+      RUNNER_OUTPUT: ${{ github.workspace }}/output
+      MANAGER_PATH: ${{ github.workspace }}/manager/skills/script-abstractions-manager/scripts/ABSTRACTIONS_MANAGER.py
+      BATCH_DIR: ${{ github.workspace }}/.abstractions-gateway-batch
+    steps:
+      - name: Runner-Code auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: runner
+          persist-credentials: false
+      - name: Ausgabezweig auschecken
+        uses: actions/checkout@v4
+        with:
+          ref: abstractions
+          path: output
+          fetch-depth: 0
+      - name: Aktuellen Gateway-Manager auschecken
+        uses: actions/checkout@v4
+        with:
+          repository: KikiKari/OpenClaw
+          ref: gateway1
+          path: manager
+          persist-credentials: false
+      - name: Python bereitstellen
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pruefwerkzeuge und Grammatiken bereitstellen
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq tcl perl ruby lua5.4 raku >/dev/null
+          python3 -m pip install 'cryptography==46.0.5' 'tree-sitter-language-pack==1.25.2'
+          python3 -c 'from tree_sitter_language_pack import prefetch; prefetch(["java", "c", "cpp", "php", "fsharp", "css"])'
+      - name: Zustand und Quellspiegel wiederherstellen
+        uses: actions/cache@v4
+        with:
+          path: |
+            arbeit/db
+            arbeit/git/quellen
+          key: abstraktionen-gateway-${{ github.run_id }}
+          restore-keys: abstraktionen-gateway-
+      - name: Gateway-Auftrag vorbereiten
+        env:
+          PRIORITY: ${{ inputs.prioritaet || 'reihum' }}
+          SOURCE_COUNT: ${{ inputs.anzahl || '20' }}
+        run: |
+          python3 "$RUNNER_COMPONENTS/runner_manager.py" prepare \
+            --manager "$MANAGER_PATH" --output-root "$RUNNER_OUTPUT" --directory "$BATCH_DIR" \
+            --priority "$PRIORITY" --count "$SOURCE_COUNT"
+      - name: Gateway-Auftrag bereitstellen
+        uses: actions/upload-artifact@v4
+        with:
+          name: openclaw-gateway-request-v2-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ github.workspace }}/.abstractions-gateway-batch/request.json
+          if-no-files-found: error
+          retention-days: 1
+      - name: Ergebnis empfangen und pruefen
+        run: |
+          python3 "$RUNNER_COMPONENTS/runner_manager.py" receive \
+            --manager "$MANAGER_PATH" --output-root "$RUNNER_OUTPUT" --directory "$BATCH_DIR" \
+            --trusted-key-file "$RUNNER_COMPONENTS/gateway-signing.pub"
+      - name: Gepruefte Uebersetzungen veroeffentlichen
+        run: |
+          git -C "$RUNNER_OUTPUT" config user.name "KikiKari"
+          git -C "$RUNNER_OUTPUT" config user.email "272986081+KikiKari@users.noreply.github.com"
+          for lang in javascript perl5 powershell python shell tcl perl6 ruby lua go java c cpp php fsharp css; do
+            if [ -d "$RUNNER_OUTPUT/$lang" ]; then git -C "$RUNNER_OUTPUT" add -- "$lang"; fi
+          done
+          if git -C "$RUNNER_OUTPUT" diff --cached --quiet; then
+            echo '::error::Der Lauf hat keinen neuen Ausgabecommit erzeugt.'
+            exit 1
+          fi
+          git -C "$RUNNER_OUTPUT" commit -m 'Publish gateway translations'
+          git -C "$RUNNER_OUTPUT" push origin HEAD:refs/heads/abstractions
