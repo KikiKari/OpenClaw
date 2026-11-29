@@ -21,12 +21,12 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | Lua | 695 | `lua/` |
 | Go | 441 | `go/` |
 | Java | 383 | `java/` |
-| C | 340 | `c/` |
-| C++ | 298 | `cpp/` |
+| C | 341 | `c/` |
+| C++ | 299 | `cpp/` |
 | PHP | 362 | `php/` |
 | F# | 338 | `fsharp/` |
 | CSS | 52 | `css/` |
-| **Gesamt** | **17150** | |
+| **Gesamt** | **17152** | |
 
 ## Vercel-Preview
 
