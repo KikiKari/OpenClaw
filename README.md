@@ -10,7 +10,7 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 
 | Sprache | Aktive Dateien | Verzeichnis |
 | --- | ---: | --- |
-| JavaScript | 2173 | `javascript/` |
+| JavaScript | 2174 | `javascript/` |
 | Perl 5 | 2352 | `perl5/` |
 | PowerShell | 2300 | `powershell/` |
 | Python | 2301 | `python/` |
@@ -26,7 +26,7 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | PHP | 362 | `php/` |
 | F# | 338 | `fsharp/` |
 | CSS | 52 | `css/` |
-| **Gesamt** | **17142** | |
+| **Gesamt** | **17143** | |
 
 ## Vercel-Preview
 
