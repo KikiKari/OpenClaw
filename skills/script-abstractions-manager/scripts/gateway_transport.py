@@ -6,7 +6,9 @@ calls only query the same node and attempt; they do not submit it again.
 from __future__ import annotations
 
 import json
+import logging
 import os
+import re
 from pathlib import Path
 import time
 import urllib.error
@@ -14,9 +16,52 @@ import urllib.parse
 import urllib.request
 import uuid
 
+from model_phases import can_retry_failed
+
 
 class TransportUnresolved(RuntimeError):
     pass
+
+
+FAILURE_REASONS = frozenset(('provider_billing', 'provider_authentication', 'provider_permission',
+    'provider_rate_limit', 'provider_invalid_request', 'provider_model_unavailable', 'provider_server_error',
+    'provider_timeout', 'provider_transport', 'provider_invalid_response', 'provider_http_error',
+    'provider_response_too_large', 'provider_invalid_json', 'provider_missing_fields',
+    'provider_incomplete_finish', 'provider_empty_content', 'provider_usage_limit',
+    'worker_failed', 'worker_input_or_system', 'worker_invalid_job', 'worker_node_mismatch',
+    'worker_credential_missing', 'worker_invalid_settings', 'worker_response_too_large', 'worker_exit_nonzero',
+    'worker_unavailable', 'worker_job_already_admitted', 'worker_capacity', 'node_process_restarted',
+    'worker_invalid_response', 'source_correction_unsupported', 'source_correction_source_hash_mismatch',
+    'source_correction_corrected_hash_mismatch', 'source_correction_rejected'))
+
+
+def failure_reason(status):
+    reason = status.get('reason') if isinstance(status, dict) else None
+    return reason if isinstance(reason, str) and reason in FAILURE_REASONS else 'unspecified'
+
+
+def safe_diagnostics(status):
+    raw = status.get('diagnostics', []) if isinstance(status, dict) else []
+    if not isinstance(raw, list): return []
+    result = []
+    for item in raw[:48]:
+        if not isinstance(item, dict): continue
+        model, provider, reason = item.get('model'), item.get('provider'), item.get('reason')
+        if (not isinstance(model, str) or not re.fullmatch(r'[A-Za-z0-9_.:/-]{1,160}', model)
+            or provider not in ('openai', 'openrouter', 'ollama', 'docker') or reason not in FAILURE_REASONS):
+            continue
+        detail = {'model': model, 'provider': provider, 'reason': reason}
+        code = item.get('http_status')
+        if type(code) is int and 100 <= code <= 599: detail['http_status'] = code
+        result.append(detail)
+    return result
+
+
+def log_diagnostics(node, status):
+    if node not in ('node1', 'node2', 'node3', 'node4', 'node5', 'node6'): return
+    for item in safe_diagnostics(status):
+        logging.getLogger('abstractions').warning('provider_detail node=%s model=%s provider=%s reason=%s http=%s',
+            node, item['model'], item['provider'], item['reason'], item.get('http_status', 0))
 
 
 def gateway_token():
@@ -107,10 +152,13 @@ class GatewayTransport:
         key = job['source_sha256'] + ':' + job['target_language']
         entries = self.state.setdefault('auftraege', {})
         entry = entries.get(key)
-        if isinstance(entry, dict) and entry.get('status') == 'rejected':
+        # A terminal worker failure may advance to a *different* explicit
+        # model phase after release. Unknown/in-flight attempts never do.
+        next_phase = can_retry_failed(entry, job.get('model_phase'))
+        if isinstance(entry, dict) and (entry.get('status') == 'rejected' or next_phase):
             self._release(entry['job'], entry)
             if not entry.get('released'):
-                raise TransportUnresolved('rejected attempt release is unresolved')
+                raise TransportUnresolved('previous attempt release is unresolved')
             previous = entry
             original = dict(job, attempt_id=str(uuid.uuid4()))
             entry = {'job': original, 'status': 'submitted',
@@ -118,6 +166,8 @@ class GatewayTransport:
                          'job_id': previous['job'].get('job_id'),
                          'attempt_id': previous['job'].get('attempt_id'),
                          'selected_node': previous['job'].get('selected_node'),
+                         'status': previous.get('status'),
+                         'model_phase': previous['job'].get('model_phase'),
                          'validation_error': previous.get('validation_error'),
                      }]}
             entries[key] = entry
@@ -165,14 +215,20 @@ class GatewayTransport:
                 entry['response'] = response
                 entry['status'] = 'completed'
                 self.save(self.state)
+                log_diagnostics(original['selected_node'], response)
                 self._release(original, entry)
                 return response
             if state in ('failed', 'unknown'):
                 entry['status'] = state
+                entry['failure_reason'] = failure_reason(status)
+                entry['diagnostics'] = safe_diagnostics(status)
+                if state == 'failed':
+                    entry['failed_at'] = time.time()
                 self.save(self.state)
+                log_diagnostics(original['selected_node'], status)
                 if state == 'failed':
                     self._release(original, entry)
-                raise TransportUnresolved('attempt requires reconciliation')
+                raise TransportUnresolved('worker_' + state + ':' + entry['failure_reason'])
             if state != 'running' or self.clock() >= deadline:
                 raise TransportUnresolved('attempt is unresolved')
             self.sleep(self.interval)
