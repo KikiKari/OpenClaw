@@ -129,7 +129,7 @@ VERSUCHE = 3
 
 # Mindestreserven auf dem Gateway und auf den entfernten Nodes.
 GATEWAY_MIN_FREI = 40 * 1024**3
-NODE_MIN_FREI = 4 * 1024**3
+NODE_MIN_FREI = 1 * 1024**3
 NODE_STATUS_MAX_ALTER_MS = 300_000
 
 
@@ -204,6 +204,7 @@ def _protokoll() -> logging.Logger:
 
 
 logger = _protokoll()
+_transport_not_in_memory_reported = set()
 
 # ---------------------------------------------------------------------------
 # Zustand
@@ -895,7 +896,9 @@ def vorhandenes_erzeugnis(eintrag: Dict, zielsprache: str, quelle: str) -> Optio
 
 def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
                 anzahl: int, probelauf: bool, schluessel: str,
-                dispatcher=None, transport=None, state_saver=None) -> Dict[str, int]:
+                dispatcher=None, transport=None, state_saver=None,
+                modellphase=None, zyklusende=None, max_auftraege=None,
+                uebergrosse_gesehen=None) -> Dict[str, int]:
     """
     Arbeitet das Inventar ab und erzeugt fehlende Uebersetzungen.
 
@@ -907,6 +910,7 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
         Zaehlwerk mit erzeugt, uebersprungen und verworfen.
     """
     zaehler = {"erzeugt": 0, "uebersprungen": 0, "verworfen": 0, "dateien": 0}
+    gestartete_auftraege = 0
     belegt: Dict[str, str] = {}
     erledigt = zustand.setdefault("erledigt", {})
     parser_verfuegbar = verfuegbare_parser() if not probelauf else PARSER_SPRACHEN
@@ -940,6 +944,11 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
     logger.info("Prioritaet %s: %d Quelldateien im Bestand", prioritaet, len(offen))
 
     for eintrag in offen:
+        if max_auftraege is not None and gestartete_auftraege >= max_auftraege:
+            break
+        if zyklusende is not None and time.time() >= zyklusende:
+            zaehler['zeitfenster_abgelaufen'] = True
+            break
         if zaehler["dateien"] >= anzahl:
             logger.info("Kontingent von %d Quelldateien erreicht", anzahl)
             break
@@ -952,8 +961,13 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
             continue
 
         if eintrag["bytes"] > MAX_BYTES:
+            if uebergrosse_gesehen is not None:
+                if eintrag["hash"] in uebergrosse_gesehen:
+                    continue
+                uebergrosse_gesehen.add(eintrag["hash"])
             logger.warning("%s: %d Bytes überschreiten das Auftragslimit von %d Bytes", eintrag["name"], eintrag["bytes"], MAX_BYTES)
             zaehler["verworfen"] += 1
+            zaehler['nicht_zugeordnet'] = zaehler.get('nicht_zugeordnet', 0) + 1
             continue
 
         try:
@@ -979,6 +993,9 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
                 vorher = zustand.get("auftraege", {}).get(eintrag["source_sha256"] + ":" + ziel)
                 if isinstance(vorher, dict) and vorher.get("status") in ("submitted", "unknown", "failed"):
                     if vorher.get("status") == "failed":
+                        from model_phases import can_retry_failed
+                        if can_retry_failed(vorher, modellphase):
+                            bearbeitbar.append(ziel)
                         continue
                     original = vorher.get("job")
                     if not isinstance(original, dict):
@@ -989,7 +1006,36 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
                              "attempt_id": original["attempt_id"]}, original["selected_device_id"])
                     except (KeyError, ValueError, RuntimeError, OSError):
                         continue
-                    if not isinstance(status, dict) or status.get("status") not in ("running", "completed"):
+                    if status is None:
+                        marker = (original['selected_node'], ziel)
+                        if marker not in _transport_not_in_memory_reported:
+                            _transport_not_in_memory_reported.add(marker)
+                            logger.warning('%s -> %s: Node %s meldet not_in_memory (unspecified)',
+                                           eintrag['name'], ziel, original['selected_node'])
+                        continue
+                    if not isinstance(status, dict) or any(
+                            status.get(k) != original.get(k)
+                            for k in ('job_id', 'attempt_id', 'selected_node', 'target_language')):
+                        continue
+                    if status.get('status') in ('failed', 'unknown'):
+                        from gateway_transport import failure_reason, safe_diagnostics, log_diagnostics
+                        vorher['status'] = status['status']
+                        vorher['failure_reason'] = failure_reason(status)
+                        vorher['diagnostics'] = safe_diagnostics(status)
+                        log_diagnostics(original['selected_node'], status)
+                        logger.warning('%s -> %s: Node %s meldet %s (%s)',
+                                       eintrag['name'], ziel, original['selected_node'],
+                                       status['status'], vorher['failure_reason'])
+                        if status['status'] == 'failed':
+                            vorher['failed_at'] = time.time()
+                        if state_saver:
+                            state_saver(zustand)
+                        if status['status'] == 'failed':
+                            from model_phases import can_retry_failed
+                            if can_retry_failed(vorher, modellphase):
+                                bearbeitbar.append(ziel)
+                        continue
+                    if status.get('status') not in ('running', 'completed'):
                         continue
                 bearbeitbar.append(ziel)
             ziele = bearbeitbar
@@ -1003,7 +1049,15 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
                 zustand.setdefault("auswahl_blob_cursor", {})[prioritaet] = eintrag["source_blob"]
         if not probelauf:
             for zielsprache in list(ziele):
-                vorhanden = vorhandenes_erzeugnis(eintrag, zielsprache, quelle)
+                try:
+                    vorhanden = vorhandenes_erzeugnis(eintrag, zielsprache, quelle)
+                except RuntimeError as fehler:
+                    if str(fehler) != "mehrere unterschiedliche gueltige Erzeugnisse fuer dieselbe Quelle":
+                        raise
+                    logger.warning("%s: mehrere unterschiedliche gueltige Erzeugnisse fuer %s; Sprachpaar wird ausgelassen", eintrag["name"], zielsprache)
+                    ziele.remove(zielsprache)
+                    zaehler["verworfen"] += 1
+                    continue
                 if vorhanden:
                     fertig.add(zielsprache)
                     erledigt[eintrag["hash"]] = sorted(fertig)
@@ -1024,12 +1078,22 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
             plan = dispatcher.dispatch(Path(eintrag["pfad"]), ziele,
                                        source_text=quelle,
                                        source_language=eintrag["sprache"])
+            if not plan.get("selected_node"):
+                zaehler['node_nicht_verfuegbar'] = True
+                break
 
         for index, zielsprache in enumerate(ziele):
+            if max_auftraege is not None and gestartete_auftraege >= max_auftraege:
+                break
+            if zyklusende is not None and time.time() >= zyklusende:
+                zaehler['zeitfenster_abgelaufen'] = True
+                break
             if probelauf:
                 logger.info("  %s: Probelauf, nichts gesendet", zielsprache)
                 zaehler["uebersprungen"] += 1
                 continue
+
+            gestartete_auftraege += 1
 
             if plan is None:
                 code = modell_fragen(quelle, eintrag["sprache"], zielsprache,
@@ -1046,21 +1110,48 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
                     job["target_description"] = ZIELSPRACHEN[zielsprache]["bezeichnung"]
                     job["system_prompt"] = system_anweisung(zielsprache)
                     override = os.environ.get("ABSTRACTIONS_MODELL")
-                    job["model_settings"] = {"models": [override] if override else list(MODELLE),
+                    from model_phases import models_for_phase
+                    modelle = models_for_phase(modellphase, override) if modellphase else ([override] if override else list(MODELLE))
+                    if job['selected_node'] not in ('node1', 'node2'):
+                        modelle = [modell for modell in modelle if not modell.startswith(('ollama/', 'ai/'))]
+                        if not modelle:
+                            logger.warning('  %s: Kein externes Modell für %s konfiguriert', zielsprache, job['selected_node'])
+                            zaehler['node_nicht_verfuegbar'] = True
+                            zaehler['verworfen'] += 1
+                            continue
+                    if modellphase:
+                        job["model_phase"] = modellphase
+                        job["model_cycle"] = zustand.get('modellzyklus', {}).get('start')
+                    job["model_settings"] = {"models": modelle,
                                              "attempts": VERSUCHE, "timeout_seconds": ZEITLIMIT}
                     job["markup_hint"] = markup_hinweis(eintrag["sprache"], zielsprache)
                     previous = zustand.get("auftraege", {}).get(eintrag["source_sha256"] + ":" + zielsprache)
-                    if isinstance(previous, dict) and previous.get("status") != "rejected" and isinstance(previous.get("job"), dict):
+                    if isinstance(previous, dict) and previous.get("status") not in ("rejected", "failed") and isinstance(previous.get("job"), dict):
                         job.update(previous["job"])
                     code = dispatcher.execute_translation(job, transport)
                     code = _modell_code_bereinigen(code, zielsprache)
                 except OSError:
                     raise
                 except Exception as fehler:
-                    logger.warning("  %s: Transport fehlgeschlagen (%s)", zielsprache, type(fehler).__name__)
+                    if type(fehler).__name__ == 'TransportUnresolved':
+                        from gateway_transport import FAILURE_REASONS
+                        detail = str(fehler)
+                        allowed = {'Gateway request failed', 'attempt is not known by the node',
+                                   'status identity mismatch', 'invalid translation result',
+                                   'attempt is unresolved', 'attempt requires reconciliation',
+                                   'previous attempt release is unresolved'}
+                        allowed.update('worker_' + state + ':' + reason
+                                       for state in ('failed', 'unknown')
+                                       for reason in FAILURE_REASONS | {'unspecified'})
+                        logger.warning('  %s: Auftragsstatus %s', zielsprache,
+                                       detail if detail in allowed else 'ungeklaert')
+                    else:
+                        logger.warning("  %s: Transport fehlgeschlagen (%s)", zielsprache, type(fehler).__name__)
                     code = None
             if code is None:
                 zaehler["verworfen"] += 1
+                if modellphase and (eintrag['source_sha256'] + ':' + zielsprache) not in zustand.get('auftraege', {}):
+                    zaehler['nicht_zugeordnet'] = zaehler.get('nicht_zugeordnet', 0) + 1
                 continue
 
             angenommen, grund = erzeugnis_pruefen(code, zielsprache, quelle)
@@ -1080,12 +1171,18 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
             ziel = ablegen(eintrag, zielsprache, code, belegt, quelle)
             if ziel is None:
                 zaehler["verworfen"] += 1
+                if not modellphase:
+                    zaehler['nicht_zugeordnet'] = zaehler.get('nicht_zugeordnet', 0) + 1
                 continue
 
             logger.info("  %s: %s (%s)", zielsprache, ziel.name, grund)
             zaehler["erzeugt"] += 1
             fertig.add(zielsprache)
             erledigt[eintrag["hash"]] = sorted(fertig)
+            if modellphase and transport is not None:
+                laufeintrag = zustand.get('auftraege', {}).get(eintrag['source_sha256'] + ':' + zielsprache)
+                if isinstance(laufeintrag, dict) and laufeintrag.get('status') == 'completed':
+                    laufeintrag['accepted'] = True
             if state_saver:
                 from github_publisher import queue_artifact
                 queue_artifact(zustand, ABSTRACTIONS_REPO, ziel)
@@ -1093,6 +1190,7 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
 
         erledigt[eintrag["hash"]] = sorted(fertig)
 
+    zaehler["gestartet"] = gestartete_auftraege
     return zaehler
 
 # ---------------------------------------------------------------------------
@@ -1235,7 +1333,10 @@ def main() -> int:
         gateway_url = os.environ.get("ABSTRACTIONS_GATEWAY_URL", "http://127.0.0.1:18789/plugins/abstractions-transport")
         token = gateway_token()
         try:
-            transport = GatewayTransport(zustand_laden(), zustand_speichern, gateway_url, token)
+            # A running worker retains its attempt identity in persistent state.
+            # Yield the phase rather than blocking other nodes for an hour.
+            transport = GatewayTransport(zustand_laden(), zustand_speichern, gateway_url, token,
+                                         timeout=60)
             path = Path(__file__).resolve().parents[2] / "multi-nodes-utils/scripts/dispatch_job.py"
             spec = importlib.util.spec_from_file_location("abstractions_dispatcher", path)
             if spec is None or spec.loader is None:
@@ -1252,6 +1353,8 @@ def main() -> int:
                     rotated = primary[offset:] + primary[:offset]
                     preferred = rotated + tuple(node for node in
                         ("node1", "node2", "node3", "node4", "node5", "node6") if node not in primary)
+                    if getattr(self, "phase_node", None):
+                        preferred = (self.phase_node,)
                     try:
                         states = transport.available()
                     except TransportUnresolved:
@@ -1278,6 +1381,10 @@ def main() -> int:
 
     zustand = transport.state if transport is not None else zustand_laden()
     prioritaet = argumente.prioritaet or zustand.get("naechste_prioritaet", "high")
+    zyklus = zustand.get("modellzyklus", {})
+    if (ausfuehrung == "gateway" and not argumente.prioritaet
+            and isinstance(zyklus, dict) and zyklus.get("ende", 0) > time.time()):
+        prioritaet = zyklus.get("prioritaet", prioritaet)
     letzter_blob = None
     vorheriger_blob = zustand.get("auswahl_blob_cursor", {}).get(prioritaet)
     if ausfuehrung == "gateway":
@@ -1321,9 +1428,33 @@ def main() -> int:
         logger.error("Inventar leer")
         return 1
 
-    zaehler = uebersetzen(inventar, zustand, prioritaet, argumente.anzahl,
-                          argumente.probelauf, schluessel, dispatcher, transport,
-                          state_saver=zustand_speichern)
+    if ausfuehrung == 'gateway' and not argumente.probelauf:
+        from model_phases import run_gateway_cycle
+        try:
+            verfuegbar = transport.available()
+        except TransportUnresolved:
+            logger.error('Node-Verfuegbarkeit fuer Modellzyklus ungeklaert')
+            return 2
+        nodes = [node for node in ('node1', 'node2', 'node3', 'node4', 'node5', 'node6')
+                 if verfuegbar.get(node) is True]
+        if not nodes:
+            logger.error('Kein Node fuer Modellzyklus verfuegbar')
+            return 2
+        uebergrosse_gesehen = set()
+        def lauf(node, phase, ende):
+            dispatcher.phase_node = node
+            logger.info('Modellphase %s auf %s', phase, node)
+            return uebersetzen(inventar, zustand, prioritaet, argumente.anzahl,
+                               False, schluessel, dispatcher, transport,
+                               state_saver=zustand_speichern, modellphase=phase,
+                               zyklusende=ende, max_auftraege=1,
+                               uebergrosse_gesehen=uebergrosse_gesehen)
+        zaehler = run_gateway_cycle(zustand, nodes, {'node1', 'node2'},
+                                     lauf, zustand_speichern, priority=prioritaet)
+    else:
+        zaehler = uebersetzen(inventar, zustand, prioritaet, argumente.anzahl,
+                              argumente.probelauf, schluessel, dispatcher, transport,
+                              state_saver=zustand_speichern)
     reihum = {"high": "medium", "medium": "low", "low": "high", "alle": "alle"}
     if not argumente.probelauf:
         zustand["naechste_prioritaet"] = reihum[prioritaet]
