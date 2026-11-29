@@ -124,7 +124,7 @@ export function createNodeCommand({ node, python, worker, spawnProcess = spawn,
       child.on('error', () => { task.status = 'unknown'; task.reason = 'worker_spawn_error'; persist(task); });
       child.on('close', code => {
         task.workerExited = true;
-        if (task.status !== 'running') return;
+        if (task.status !== 'running') { persist(task); return; }
         if (overflow) { task.status = 'unknown'; task.reason = 'worker_response_too_large'; persist(task); return; }
         if (code !== 0) {
           const allowed = new Set(['provider_billing', 'provider_authentication', 'provider_permission',
