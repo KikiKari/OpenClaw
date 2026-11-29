@@ -1,5 +1,7 @@
 # Gateway 1 — Script Abstractions
 
+[Technische Gesamtbeschreibung des Abstraction Managers](abstraction-manager/ARCHITEKTUR-UND-BETRIEB.md)
+
 Modellgenerierte und syntaktisch geprüfte Portierungen aus den konfigurierten
 OpenClaw-, Projects- und Onboarding-Quellen. Der Abstraction Manager führt den
 Bestand alle sechs Stunden fort und veröffentlicht direkt in diesem Branch.
