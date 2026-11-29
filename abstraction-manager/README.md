@@ -1,453 +1,69 @@
-# OpenClaw Script Abstractions Manager
+# Abstraction Manager
 
-> Automatisierte Portierung von OpenClaw-Scripts in zehn Programmiersprachen —  
-> sicher, nachvollziehbar und vollständig dokumentiert.
+[Technische Gesamtbeschreibung](ARCHITEKTUR-UND-BETRIEB.md)
 
----
+Der Abstraction Manager erstellt Übersetzungen von Skriptquellen in 16 Zielsprachen und verwaltet Prüfung, Ablage und Veröffentlichung.
 
-## Inhaltsverzeichnis
+Die Gateway-Node-Auswahl benötigt mindestens 40 GiB freien Speicher auf dem Gateway-Workspace-Dateisystem und 1 GiB pro entferntem Node; fehlende oder veraltete gerätegebundene Statuswerte schließen den betreffenden Node aus. Host-Statuswerte ersetzen keine Prüfung des konkret betroffenen Container- oder Volume-Dateisystems. Der eigenständige Container ist davon nicht allgemein überwacht.
 
-- [Überblick](#überblick)
-- [Architektur](#architektur)
-- [Schnellstart](#schnellstart)
-- [Dateistruktur](#dateistruktur)
-- [Konfiguration](#konfiguration)
-- [Verwendung](#verwendung)
-- [Sicherheit](#sicherheit)
-- [Tests](#tests)
-- [Logging](#logging)
-- [Deployment & Cron](#deployment--cron)
-- [Troubleshooting](#troubleshooting)
+## Betrieb
 
----
+Der Gateway-Manager liegt unter `skills/script-abstractions-manager/scripts/ABSTRACTIONS_MANAGER.py`. Der Wrapper `/home/openclaw/.openclaw/scripts/abstractions-manager-cron.sh` startet ihn im Sechs-Stunden-Takt. Fällige Übersetzungsaufträge werden über den gerätegebundenen Transport an erreichbare Worker oder Relays übergeben.
 
-## Überblick
+Der separate Container `abstractions-manager` arbeitet eigenständig ohne Gateway-Verbindung. Sein vorgesehener Turnus beträgt zwölf Stunden. Die GitHub-Workflow-Konfiguration ist davon getrennt. Node 5 ist für den Gateway-Transport vorgesehen. Seine Auswahl setzt eine aktuelle Speichermeldung des zugeordneten Windows-Hosts und die Verbindung beider Geräte voraus. Die bestehende Priorität für schwere Aufträge bleibt erhalten.
 
-Der **Script Abstractions Manager** portiert OpenClaw-Scripts automatisch in folgende Zielsprachen:
+## Quellen und Zielsprachen
 
-| Sprache | Extension | Besonderheit |
-|---------|-----------|--------------|
-| Python | `.py` | OpenClaw-Standard |
-| Perl 5 | `.pl` | Klassisch, stabil |
-| Perl 6 (Raku) | `.raku` | Modern, expressiv |
-| JavaScript | `.js` | Node.js-Ecosystem |
-| Bash | `.sh` | Unix-native |
-| PowerShell | `.ps1` | Windows/Cross-platform |
-| Tcl | `.tcl` | Eingebettbar, simpel |
-| Ruby | `.rb` | Expressiv, lesbar |
-| Lua | `.lua` | Lightweight |
-| Go | `.go` | Kompiliert, schnell |
+Im Gateway-Betrieb umfasst das Inventar die konfigurierten Repository-Quellen und geeignete Dateien im Workspace einschließlich seiner Unterverzeichnisse. Verzeichnisse `work` und `backups` sind auf allen Ebenen ausgeschlossen; hinzu kommen Ausschlüsse für Abhängigkeiten, Zustandsdaten, Ausgabe-Checkouts und geschützte Daten. Erkannte Zugangsdaten verhindern die Aufnahme einer Quelle. Inhaltsgleiche Quellen werden zusammengefasst. Dateien über 200.000 Bytes bleiben im Inventar sichtbar, werden jedoch nicht als Übersetzungsauftrag versendet.
 
-**Kernfunktionen:**
-- Hash-basierte Änderungserkennung (80–95% weniger API-Aufrufe)
-- Parallelisierte Portierungen via `ThreadPoolExecutor`
-- Atomisches State-File-Management (Race-Condition-sicher)
-- Vollständiger Security-Schutz (Shell-Injection, Path-Traversal)
-- Strukturiertes JSON-Logging
+Die Zielsprachen sind Python, Perl 5, Perl 6/Raku, JavaScript, Shell, PowerShell, Tcl, Ruby, Lua, Go, Java, C, C++, PHP, F# und CSS.
 
----
+## Prüfung und Veröffentlichung
 
-## Architektur
+Ergebnisse werden auf Platzhalter und mit dem jeweiligen verfügbaren Sprachwerkzeug auf Syntax geprüft. Eine fehlgeschlagene oder nicht ausführbare Prüfung gilt nicht als Erfolg; Die Syntaxprüfung ist eine fachliche Prüfung der Programmiersprache; sie belegt für sich weder erfolgreiche Kompilierung noch korrektes Laufzeitverhalten. Gültige Ergebnisse werden im Ausgabe-Checkout `git/OpenClaw-gateway1-abstractions` abgelegt und nach `OpenClaw@gateway1-abstractions` veröffentlicht. Der Managerzustand liegt unter `db/abstractions_state.json`. Eine ausstehende Veröffentlichung kann mit `--nur-veroeffentlichen` erneut angestoßen werden.
 
-```
-.env                          ← Secrets & Konfiguration
-│
-├── logger.py                 ← Zentrales Logging (JSON + Text)
-├── exceptions.py             ← Custom Exceptions
-├── validators.py             ← Eingabevalidierung (Security)
-│
-├── create_abstraction.py     ← Einzelne Portierung (CLI + Library)
-├── spawn_agent.py            ← Sub-Agenten-Starter (CLI + Library)
-│
-├── json_processor.js         ← JS-Utility: JSON-Verarbeitung
-├── check-live.js             ← JS-Utility: TikTok-Live-Check
-│
-├── initialize_repo.sh        ← Bash: Repository-Setup
-│
-└── test_abstractions_manager.py  ← Unit-Tests (pytest)
-```
-
-### Datenfluß
-
-```
-Cron (0 */6 * * *)
-  └── abstractions_manager.py
-        ├── Lädt .env (API-Keys, Workspace-Pfad)
-        ├── Liest abstractions_state.json (Hashes)
-        ├── Vergleicht Datei-Hashes → nur geänderte Scripts
-        └── ThreadPoolExecutor (max. 4 Worker)
-              ├── create_abstraction.py (perl5)
-              ├── create_abstraction.py (javascript)
-              ├── create_abstraction.py (go)
-              └── ... (weitere Sprachen parallel)
-                    ├── KI-API-Aufruf (Anthropic/OpenRouter)
-                    ├── Atomisches Schreiben der Ausgabedatei
-                    └── Git-Commit: "Add perl5 version of db_maintainer"
-```
-
----
-
-## Schnellstart
-
-### 1. Repository klonen und einrichten
+## Bedienung
 
 ```bash
-# Repository initialisieren
-chmod +x initialize_repo.sh
-./initialize_repo.sh
-
-# Oder mit eigenem Workspace-Pfad
-./initialize_repo.sh --workspace /custom/path
+/home/openclaw/.openclaw/scripts/abstractions-manager-cron.sh --prioritaet high --anzahl 1 --probelauf
 ```
 
-### 2. Konfiguration
-
-```bash
-# .env aus Vorlage erstellen
-cp .env.example .env
-
-# API-Schlüssel eintragen
-nano .env
-# ANTHROPIC_API_KEY=sk-ant-api03-...
-```
-
-### 3. Einzelne Portierung
-
-```bash
-# db_maintainer.py → Perl 5
-python3 create_abstraction.py \
-    --source /home/openclaw/.openclaw/workspace/skills/scripts/db_maintainer.py \
-    --target-lang perl5
-
-# json_processor.py → JavaScript (ohne Commit)
-python3 create_abstraction.py \
-    --source /path/to/json_processor.py \
-    --target-lang javascript \
-    --dry-run
-```
-
-### 4. Sub-Agent für komplexe Portierung
-
-```bash
-python3 spawn_agent.py \
-    --task "Port db_maintainer.py to Go with full error handling and tests" \
-    --model openai/gpt-5.6-sol \
-    --timeout 1800
-```
-
----
-
-## Dateistruktur
-
-```
-script-abstractions/
-├── .env.example              # Konfigurationsvorlage (kein Geheimnis)
-├── .env                      # Aktive Konfiguration (NICHT in Git!)
-├── .gitignore
-├── README.md                 # Diese Datei
-│
-├── exceptions.py             # Custom Exception-Klassen
-├── validators.py             # Eingabevalidierung & Sicherheit
-├── logger.py                 # Logging-Konfiguration
-│
-├── create_abstraction.py     # Einzelne Portierung
-├── spawn_agent.py            # Sub-Agenten-Starter
-│
-├── json_processor.js         # JS JSON-Utilities
-├── check-live.js             # TikTok Live-Checker
-│
-├── initialize_repo.sh        # Repository-Initialisierung
-│
-├── test_abstractions_manager.py  # Unit-Tests
-│
-└── git/Abstraktionen/        # Ausgabe-Repository
-    ├── perl5/
-    ├── perl6/
-    ├── javascript/
-    ├── python/
-    ├── bash/
-    ├── powershell/
-    ├── tcl/
-    ├── ruby/
-    ├── lua/
-    └── go/
-```
-
----
-
-## Konfiguration
-
-Alle Einstellungen werden über die `.env`-Datei gesteuert:
-
-| Variable | Beschreibung | Standard |
-|----------|--------------|---------|
-| `ANTHROPIC_API_KEY` | Anthropic API-Schlüssel | — (Pflicht) |
-| `OPENROUTER_API_KEY` | OpenRouter API-Schlüssel | — (optional) |
-| `OPENCLAW_WORKSPACE` | Absoluter Workspace-Pfad | `/home/openclaw/.openclaw/workspace` |
-| `ABSTRACTIONS_LOG_LEVEL` | Log-Level (DEBUG/INFO/WARNING/ERROR) | `INFO` |
-| `ABSTRACTIONS_JSON_LOGGING` | JSON-Logging aktivieren (1/0) | `1` |
-| `ABSTRACTIONS_DEFAULT_MODEL` | Standard-KI-Modell | `openai/gpt-5.6-sol` |
-| `ABSTRACTIONS_MAX_WORKERS` | Parallele Portierungs-Worker | `4` |
-| `ABSTRACTIONS_DRY_RUN` | Dry-Run-Modus (1/0) | `0` |
-| `GIT_AUTHOR_NAME` | Git-Commit-Autor-Name | `Abstractions Manager` |
-| `GIT_SIGN_COMMITS` | GPG-Signing für Commits (1/0) | `0` |
-
----
-
-## Verwendung
-
-### `create_abstraction.py`
-
-```
-Usage: python3 create_abstraction.py [OPTIONS]
-
-Options:
-  --source PATH          Pfad zum Original-Script (Pflicht)
-  --target-lang LANG     Zielsprache (Pflicht)
-                         Erlaubt: perl5, perl6, javascript, python,
-                                  bash, powershell, tcl, ruby, lua, go
-  --model MODEL          KI-Modell (Standard: aus .env)
-  --dry-run              Erstellt .dryrun-Datei, kein Git-Commit
-  --force                Portiert auch wenn keine Änderung erkannt
-
-Beispiele:
-  python3 create_abstraction.py --source ./db_maintainer.py --target-lang perl5
-  python3 create_abstraction.py --source ./json_processor.py --target-lang go --dry-run
-```
+`--probelauf` erstellt das Inventar ohne Modellanfragen. Für einen Live-Lauf begrenzen `--prioritaet high|medium|low|alle` und `--anzahl N` den Umfang. Zugangsdaten werden über die Betriebsumgebung bereitgestellt und nicht ausgegeben.
 
-### `spawn_agent.py`
+Weitere Betriebsangaben stehen in [OPERATIONS.md](../docs/abstractions/OPERATIONS.md); der Skill liegt unter [script-abstractions-manager](../skills/script-abstractions-manager/SKILL.md).
 
-```
-Usage: python3 spawn_agent.py [OPTIONS]
+## Zusammengeführter Katalog auf Vercel
 
-Options:
-  --task TEXT            Task-Beschreibung (Pflicht, max. 500 Zeichen)
-  --model MODEL          KI-Modell (Pflicht)
-  --timeout SECONDS      Timeout in Sekunden (Standard: 1800, max: 7200)
-  --dry-run              Zeigt Befehl ohne Ausführung
-  --log-level LEVEL      Log-Level (DEBUG/INFO/WARNING/ERROR)
+Der veröffentlichte Katalog verwendet den Ausgabezweig `OpenClaw@gateway1-abstractions`. Der einseitige Observer-Abgleich übernimmt Sprachinhalte aus `Projects@abstractions`, dedupliziert identische Inhalte und erhält abweichende Varianten. Die Katalogstruktur beschreibt das [Katalog-README](https://github.com/KikiKari/OpenClaw/blob/gateway1-abstractions/README.md).
 
-Beispiele:
-  python3 spawn_agent.py \
-      --task "Port json_processor.py to Perl 5 with error handling" \
-      --model openai/gpt-5.6-sol \
-      --timeout 1800
-```
-
-### `check-live.js`
-
-```
-Usage: node check-live.js [OPTIONS]
-
-Options:
-  --username NAME        TikTok-Benutzername (Pflicht, mit oder ohne @)
-  --interval SECONDS     Polling-Intervall in Sekunden (min. 10)
-                         Wenn angegeben: kontinuierliches Polling
+Die Umstellung belegt weder einen neuen Managerlauf noch die fachliche Prüfung aller Übersetzungen. Die automatische Domainzuweisung ist aktiviert; die Vercel-Projekteinstellung weist `KikiKari/OpenClaw` und `gateway1-abstractions` als Git-Quelle und Produktionsbranch aus.
 
-Beispiele:
-  # Einmalige Prüfung
-  node check-live.js --username alice_123
+## Aktuelle Produkt- und Betriebsreferenz
 
-  # Kontinuierliches Polling alle 60 Sekunden
-  node check-live.js --username alice_123 --interval 60
-```
+Der aktuelle Stand zu 16 Sprachen, dreiphasigen Modellketten, Projects, Gateway, Observer und Ausgabezweigen steht in [PRODUKT.md](../docs/abstractions/PRODUKT.md).
 
-### `initialize_repo.sh`
+## Quellenindex und Observer
 
-```
-Usage: ./initialize_repo.sh [OPTIONS]
+Der Runner erstellt einen commitgebundenen Index für alle konfigurierten Repository-Branches und stellt ihn als Actions-Artefakt bereit. Der Observer kann seinen Gateway-Index bei seinem Drei-Stunden-Lauf aktualisieren und vergleicht die Artefaktdaten anhand von Repository, Branch und Commit; verschiedene Commits bleiben getrennt. Der Gateway-Manager und der eigenständige Container verwenden ihre jeweiligen Bearbeitungsfenster; die geprüften Jobs Projects: Abstraktionen und OpenClaw: Update abstraction counts haben jeweils ein Limit von 300 Minuten. Bei fehlgeschlagener Aktualisierung wird kein veralteter Spiegel als aktuell behandelt.
 
-Options:
-  -w, --workspace PATH   Workspace-Basispfad
-  -b, --branch NAME      Initialer Branch-Name (Standard: main)
-  -n, --dry-run          Zeigt Aktionen ohne Ausführung
-  -h, --help             Diese Hilfe
+Der Observer ordnet Actions-, Vercel- und API-Befunde den jeweiligen Linear-Projekten und Issues zu. Die Observer-Entwicklung und Laufmeldungen werden getrennt geführt. Konfigurierte Linear-Projektaktivitäten können an Slack weitergeleitet werden. Limits, Timeouts und unklare Anbieterantworten werden als eigene Zustände behandelt; Zugangsdaten stammen aus der Laufzeitumgebung.
 
-Beispiele:
-  ./initialize_repo.sh
-  ./initialize_repo.sh --workspace /custom/path --dry-run
-```
+Die 16 Zielsprachen und die dreiphasige Modellketten-Ausarbeitung gelten für Manager und Runner. Der Projects-Workflow lädt den aktuellen Manager von OpenClaw@gateway1; der Runner führt die Übersetzungsanfragen direkt beim Provider aus und prüft die Ergebnisse. Aktuelle Laufzustände und zugehörige Befunde werden in den jeweiligen Linear-Issues geführt.
 
----
+Referenz: [Projects-Index](https://github.com/KikiKari/Projects/commit/b93936eae3b9f5426191d1d2ff68273bbaa2fc38).
 
-## Sicherheit
+Technische Gesamtübersicht: [Architektur und Betrieb](ARCHITEKTUR-UND-BETRIEB.md).
 
-### Implementierte Schutzmaßnahmen
+## Dauerhafte Auftragszustände und Fehlerzuordnung
 
-| Bedrohung | Schutzmaßnahme | Implementiert in |
-|-----------|---------------|-----------------|
-| Shell-Injection | `subprocess` mit Liste, kein `shell=True` | `spawn_agent.py` |
-| Path-Traversal | `Path.resolve()` + Allowlist-Check | `validators.py` |
-| Modell-Injection | Allowlist für KI-Modell-Namen | `validators.py` |
-| API-Key-Leak | Umgebungsvariablen, kein Hardcoding | `.env` + `validators.py` |
-| Log-Injection | Strukturiertes JSON-Logging | `logger.py` |
-| Race Conditions | Atomisches `os.replace()` | `create_abstraction.py` |
+Gateway, Node2 und Node3 speichern neue Versuchsidentitäten und -zustände dauerhaft im OpenClaw-Zustandsverzeichnis. Ein bei Prozessneustart laufender Versuch wird als unbekannt wiederhergestellt und nicht blind erneut gestartet. Bestätigte Kapazitäts- oder Verfügbarkeitsablehnungen werden vor einem Workerstart festgehalten. Bei nicht verfügbarem Modell versucht die Modellkette das nächste geeignete Modell der aktuellen Phase. Modellkennung, Anbieter, Fehlerklasse und HTTP-Status können ohne Anbieterantworttext erfasst werden. Der Observer unterscheidet diese Zustände; ein Katalogeintrag allein führt keine automatische Korrektur aus. Vor der Aktivierung verlorene historische Zustände werden nicht rückwirkend wiederhergestellt. Nachgewiesene Testketten: Gateway: fehlendes Modell → HTTP 404 und DeepCoder-Antwort; Node2: fehlendes Modell → HTTP 404 und nemotron-3-nano:4b-Antwort; Node3: fehlendes OpenRouter-Modell → HTTP 400 und qwen/qwen3-coder-Antwort. Bei allen drei Tests stimmte die Auftragsidentität und der Versuch wurde freigegeben. Node4, Node5 und Node6 arbeiten als reine Worker ohne eigene lokale Modelle. Die eigenständige Windows-Docker-Modellsteuerung ist getrennt zu prüfen. Die unabhängige Windows-Docker-Umgebung besitzt eine eigene Modellsteuerung.
 
-### Security-Checkliste (vor Produktivbetrieb)
+## Betriebszustand und Diagnose
 
-- [ ] `.env` ist in `.gitignore` eingetragen
-- [ ] Cron-Logs haben `chmod 640` (nicht world-readable)
-- [ ] API-Schlüssel sind gesetzt und valide (`python3 -c "from validators import load_and_validate_api_key; load_and_validate_api_key('ANTHROPIC')"`)
-- [ ] `OPENCLAW_WORKSPACE` zeigt auf korrekte Verzeichnis
-- [ ] Git-Signierung aktiviert (`GIT_SIGN_COMMITS=1`)
-
----
+Der Gateway-Lauf vom 29. November endete mit 0 erzeugten Ergebnissen und 41 gemeldeten Verwürfen. Die 41 umfassten 33 wiederholte Zählungen derselben übergroßen Quelle, sieben ungeklärte Versuche und eine unvollständige Node-Phase; sie waren keine 41 unterschiedlichen verworfenen Ergebnisse. Die Mehrfachzählung wurde im Manager korrigiert. Ungeklärte Versuche werden anhand ihrer bestehenden Identität abgefragt und nicht blind erneut versendet.
 
-## Tests
+Die Erkennung des Quellenabschnitts in STATUS.md wurde im Publisher korrigiert. Ein anschließender Veröffentlichungslauf meldete Erfolg; die Warteschlange war danach leer. Ein regulärer Managerlauf mit der Zählkorrektur ist noch nachzuweisen.
 
-```bash
-# Alle Tests ausführen
-pytest test_abstractions_manager.py -v
+## Windows-Docker: Stand der Modellsteuerung
 
-# Mit Coverage-Report
-pip install pytest-cov
-pytest test_abstractions_manager.py -v --cov=validators --cov=create_abstraction --cov-report=term-missing
-
-# Nur Security-Tests
-pytest test_abstractions_manager.py -v -k "Security or Injection or Traversal or Allowlist"
-
-# Nur einen Test-Block
-pytest test_abstractions_manager.py::TestTaskDescriptionValidation -v
-```
-
-### Test-Coverage-Ziele
-
-| Modul | Ziel |
-|-------|------|
-| `validators.py` | ≥ 95% |
-| `create_abstraction.py` | ≥ 85% |
-| `exceptions.py` | ≥ 90% |
-| Gesamt | ≥ 85% |
-
----
-
-## Logging
-
-### JSON-Format (Produktion)
-
-```json
-{
-  "timestamp": "2026-05-26T10:00:00+00:00",
-  "level": "INFO",
-  "logger": "create_abstraction",
-  "message": "Portierung abgeschlossen: db_maintainer.py → perl5",
-  "module": "create_abstraction",
-  "function": "create_single_abstraction",
-  "line": 142
-}
-```
-
-### Text-Format (Entwicklung, `ABSTRACTIONS_JSON_LOGGING=0`)
-
-```
-2026-05-26 10:00:00 | INFO     | create_abstraction:142 | Portierung abgeschlossen: db_maintainer.py → perl5
-```
-
-### Log-Dateien
-
-| Datei | Inhalt | Rotation |
-|-------|--------|----------|
-| `logs/abstractions-manager/abstractions_manager.log` | Alle Events | 10 MB / 7 Backups |
-| `logs/abstractions-manager/cron.log` | Cron-Ausgaben | logrotate |
-
----
-
-## Deployment & Cron
-
-### Cron-Job einrichten
-
-```bash
-# Crontab bearbeiten
-crontab -e
-
-# Cron-Job (alle 6 Stunden, JSON-Logging, separates Error-Log)
-0 */6 * * * cd /home/openclaw/.openclaw/workspace && \
-    /usr/bin/python3 skills/script-abstractions-manager/scripts/abstractions_manager.py \
-    >> logs/abstractions-manager/cron.log 2>&1
-```
-
-### Log-Permissions absichern
-
-```bash
-# Log-Verzeichnis anlegen mit korrekten Berechtigungen
-mkdir -p /home/openclaw/.openclaw/workspace/logs/abstractions-manager
-chmod 750 /home/openclaw/.openclaw/workspace/logs/abstractions-manager
-chmod 640 /home/openclaw/.openclaw/workspace/logs/abstractions-manager/*.log 2>/dev/null || true
-```
-
-### Logrotate konfigurieren
-
-```
-# /etc/logrotate.d/abstractions-manager
-/home/openclaw/.openclaw/workspace/logs/abstractions-manager/*.log {
-    daily
-    rotate 14
-    compress
-    missingok
-    notifempty
-    create 640 openclaw openclaw
-}
-```
-
----
-
-## Troubleshooting
-
-### `ApiKeyError: Umgebungsvariable nicht gesetzt`
-
-```bash
-# Prüfen ob .env geladen wird
-python3 -c "from dotenv import load_dotenv; load_dotenv(); import os; print(os.environ.get('ANTHROPIC_API_KEY', 'NICHT GESETZT')[:8])"
-```
-
-### `ValidationError: Zugriff verweigert`
-
-```bash
-# OPENCLAW_WORKSPACE in .env prüfen
-grep OPENCLAW_WORKSPACE .env
-
-# Tatsächlichen Dateipfad prüfen
-python3 -c "from pathlib import Path; print(Path('/dein/pfad').resolve())"
-```
-
-### `StateFileError: parse`
-
-```bash
-# State-Datei auf Korruption prüfen
-python3 -m json.tool /home/openclaw/.openclaw/workspace/db/abstractions_state.json
-
-# State zurücksetzen (Vorsicht: alle Hashes werden vergessen)
-echo '{}' > /home/openclaw/.openclaw/workspace/db/abstractions_state.json
-```
-
-### Tests schlagen fehl
-
-```bash
-# Abhängigkeiten installieren
-pip install pytest pytest-cov python-dotenv
-
-# Einzelnen fehlgeschlagenen Test debuggen
-pytest test_abstractions_manager.py::TestTaskDescriptionValidation::test_shell_metacharacters_are_rejected -v -s
-```
-
----
-
-## Changelog
-
-| Version | Datum | Änderungen |
-|---------|-------|-----------|
-| 1.0.0 | 2026-05-26 | Initiales Release mit Security-Fixes, Logging, Tests |
-
----
-
-*OpenClaw Script Abstractions Manager — Internal Use Only*
-
-## Modellphasen: Gateway-Konfiguration
-
-Die produktive Gateway-Datei `skills/script-abstractions-manager/scripts/model_phases.py` definiert derzeit diese Reihenfolge (Modellkennungen einschließlich Anbieterpräfix):
-
-- Extern: `openai/gpt-6.1-terra` → `openrouter/qwen/qwen3-coder` → `openrouter/deepseek/deepseek-v3` → `openrouter/qwen/qwen3-235b-a22b-2507` → `openai/gpt-5.6-terra` → `openrouter/meta-llama/llama-4-maverick` → `openai/gpt-5.4-mini` → `openai/gpt-5.6-luna` → `openai/gpt-5.6-sol` → `openrouter/auto`.
-- Hybrid: `openrouter/qwen/qwen3-235b-a22b-2507` → `openrouter/qwen/qwen3-coder` → `openrouter/deepseek/deepseek-v3` → `openai/gpt-6.1-terra` → `openai/gpt-5.6-terra` → `ollama/deepcoder:14b-preview-q4_K_M` → `ollama/gemma4:12b` → `ollama/ministral-3:14b` → `ollama/deepseek-r1:8b` → `ollama/ministral-3:8b` → `ollama/nemotron-3-nano:4b` → `openrouter/auto`.
-- Lokal: `ollama/deepcoder:14b-preview-q4_K_M` → `ollama/gemma4:12b` → `ollama/ministral-3:14b` → `ollama/deepseek-r1:8b` → `ollama/ministral-3:8b` → `ollama/qwen3:8b` → `ollama/nemotron-3-nano:4b` → `ollama/gemma4:e4b` → `ollama/llama3.2:3b`.
-
-**Node-Zuordnung:** Das Gateway (Node1) und Node2 stellen lokale Ollama-Modelle bereit. Node3, Node4, Node5-Abstractions und Node6 arbeiten als eigenständige Worker ohne eigenen Ollama-Dienst; sie verwenden für ihre Aufträge die geeigneten externen Modelle. Node5-Abstractions ist der zusätzliche pluginfähige Windows-Node-Host für `abstractions.translate.v1`; der native Windows-Companion ist davon getrennt. Die eigenständigen Windows-Docker-Container `abstractions-manager` und `openclaw-node` verwenden den Docker Model Runner mit `ai/`-Modellkennungen und einer eigenen, vom Gateway getrennten Modellsteuerung. `ABSTRACTIONS_MODELL` kann die Standardauswahl ersetzen; Modellliste, Versuchsanzahl und Timeout werden im Auftrag übergeben. Eine Syntaxprüfung ist eine fachliche Prüfung der jeweiligen Programmiersprache.
+Der eigenständige Manager und openclaw-node befinden sich im Docker-Netz abstractions-manager_default. Der separate Container abstractions-model-coordinator ist für beide auf TCP-Port 18793 erreichbar; seine Datei stimmt per SHA-256 mit der lokal getesteten Fassung überein. Beide Provider-Resolver ergeben nach Laden der jeweiligen .env die Koordinatoradresse für ai/-Modelle. Beide OpenAI-Schlüsseleinträge stimmen per Fingerabdruck mit dem Gateway-Eintrag überein; die API-Gültigkeit wurde nicht geprüft. Ein Modellwechsel bei parallelem Zugriff beider Container ist noch nicht produktiv nachgewiesen.
