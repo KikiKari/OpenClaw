@@ -4,24 +4,26 @@ import time
 
 PHASE_MODELS = {
     "external": (
-        "openai/gpt-6.1-terra", "openrouter/qwen/qwen3-coder",
-        "openrouter/deepseek/deepseek-v3", "openrouter/qwen/qwen3-235b-a22b-2507",
-        "openai/gpt-5.6-terra", "openrouter/meta-llama/llama-4-maverick",
-        "openai/gpt-5.4-mini", "openai/gpt-5.6-luna", "openai/gpt-5.6-sol",
-        "openrouter/auto",
+        "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "openrouter/z-ai/glm-5.3",
+        "openrouter/qwen/qwen3-coder-next",
+        "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openai/gpt-6-luna", "openrouter/auto",
     ),
     "hybrid": (
-        "openrouter/qwen/qwen3-235b-a22b-2507", "openrouter/qwen/qwen3-coder",
-        "openrouter/deepseek/deepseek-v3", "openai/gpt-6.1-terra", "openai/gpt-5.6-terra",
-        "ollama/deepcoder:14b-preview-q4_K_M", "ollama/gemma4:12b",
-        "ollama/ministral-3:14b", "ollama/deepseek-r1:8b", "ollama/ministral-3:8b",
-        "ollama/nemotron-3-nano:4b", "openrouter/auto",
+        "openrouter/z-ai/glm-5.3",
+        "openrouter/deepseek/deepseek-v4.1-flash-1017",
+        "openrouter/qwen/qwen3-coder-next",
+        "ollama/qwen3-coder:30b", "ollama/gemma4:12b",
+        "ollama/ministral-3:14b",
+        "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
+        "openai/gpt-6-luna", "openrouter/auto",
     ),
     "local": (
-        "ollama/deepcoder:14b-preview-q4_K_M", "ollama/gemma4:12b",
-        "ollama/ministral-3:14b", "ollama/deepseek-r1:8b", "ollama/ministral-3:8b",
-        "ollama/qwen3:8b", "ollama/nemotron-3-nano:4b", "ollama/gemma4:e4b",
-        "ollama/llama3.2:3b",
+        "ollama/qwen3-coder:30b", "ollama/gemma4:12b",
+        "ollama/ministral-3:14b", "ollama/qwen3:8b",
+        "ollama/ministral-3:8b", "ollama/gemma4:e4b",
+        "ollama/nemotron-3-nano:4b",
     ),
 }
 
