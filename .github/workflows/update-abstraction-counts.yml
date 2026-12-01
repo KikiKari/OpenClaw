@@ -25,6 +25,7 @@ permissions:
   contents: write
 concurrency:
   group: abstraction-counts-gateway1
+  queue: max
   cancel-in-progress: false
 jobs:
   update:
