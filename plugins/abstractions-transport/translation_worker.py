@@ -22,8 +22,12 @@ from model_provider import resolve_model
 
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 MODELS = (
-    "qwen/qwen3-coder", "deepseek/deepseek-chat-v3.1", "z-ai/glm-4.6",
-    "mistralai/codestral-2508", "qwen/qwen-2.5-coder-32b-instruct",
+    'openrouter/deepseek/deepseek-v4.1-flash-1017',
+    'openrouter/z-ai/glm-5.3',
+    'openrouter/qwen/qwen3-coder-next',
+    'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free',
+    'openai/gpt-6-luna',
+    'openrouter/auto',
 )
 ATTEMPTS = 3
 MODEL_TIMEOUT = 240
