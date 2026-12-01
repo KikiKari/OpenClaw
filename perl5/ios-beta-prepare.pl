@@ -1,0 +1,179 @@
+#!/usr/bin/env perl
+# abstraction-provenance: {"artifact_sha256": "96d32baff0e37ac452232f4e601953f9c9c04f5810a4444b60266c7b9ce64692", "source_sha256": "2ca708f3e5a694b78eb83d1e37cf5eefe3e601ebec3e31d771a7ebd4246aa33c", "target_language": "perl5"}
+# ios-beta-prepare.sh — portiert nach perl5
+# Quelle: shell, workspace@local:skills/github-clones/openclaw/scripts/ios-beta-prepare.sh
+# Erzeugt: 2026-12-01 durch ABSTRACTIONS_MANAGER.py
+
+use strict;
+use warnings;
+use Cwd qw(abs_path);
+use File::Basename qw(dirname);
+use File::Path qw(make_path);
+use File::Temp qw(tempfile);
+use IPC::Run3 qw(run3);
+
+sub usage {
+    print <<'EOF';
+Usage:
+  OPENCLAW_PUSH_RELAY_BASE_URL=https://relay.example.com \
+    scripts/ios-beta-prepare.sh --build-number 7 [--team-id TEAMID]
+
+Prepares local beta-release inputs without touching local signing overrides:
+- reads apps/ios/version.json and writes apps/ios/build/Version.xcconfig
+- writes apps/ios/build/BetaRelease.xcconfig with canonical bundle IDs
+- configures the beta build for relay-backed APNs registration
+- regenerates apps/ios/OpenClaw.xcodeproj via xcodegen
+EOF
+    exit 0;
+}
+
+my $ROOT_DIR = dirname(dirname(abs_path($0)));
+my $IOS_DIR = "$ROOT_DIR/apps/ios";
+my $BUILD_DIR = "$IOS_DIR/build";
+my $BETA_XCCONFIG = "$IOS_DIR/build/BetaRelease.xcconfig";
+my $TEAM_HELPER = "$ROOT_DIR/scripts/ios-team-id.sh";
+my $VERSION_HELPER = "$ROOT_DIR/scripts/ios-write-version-xcconfig.sh";
+my $IOS_VERSION_HELPER = "$ROOT_DIR/scripts/ios-version.ts";
+my $VERSION_SYNC_HELPER = "$ROOT_DIR/scripts/ios-sync-versioning.ts";
+
+my $BUILD_NUMBER = "";
+my $TEAM_ID = $ENV{IOS_DEVELOPMENT_TEAM} // "";
+my $PUSH_RELAY_BASE_URL = $ENV{OPENCLAW_PUSH_RELAY_BASE_URL} // $ENV{IOS_PUSH_RELAY_BASE_URL} // "";
+my $PUSH_RELAY_BASE_URL_XCCONFIG = "";
+my $IOS_VERSION = "";
+
+sub prepare_build_dir {
+    if (-l $BUILD_DIR) {
+        die "Refusing to use symlinked build directory: $BUILD_DIR\n";
+    }
+    make_path($BUILD_DIR) or die "Failed to create build directory: $!";
+}
+
+sub write_generated_file {
+    my ($output_path, $content) = @_;
+    
+    if (-e $output_path && -l $output_path) {
+        die "Refusing to overwrite symlinked file: $output_path\n";
+    }
+    
+    my ($fh, $tmp_file) = tempfile("$output_path.XXXXXX");
+    print $fh $content;
+    close $fh;
+    rename($tmp_file, $output_path) or die "Failed to move temp file: $!";
+}
+
+sub validate_push_relay_base_url {
+    my ($value) = @_;
+    
+    if ($value =~ /\s/) {
+        die "Invalid OPENCLAW_PUSH_RELAY_BASE_URL: whitespace is not allowed.\n";
+    }
+    
+    if ($value =~ /[\$\(\)\=]/) {
+        die "Invalid OPENCLAW_PUSH_RELAY_BASE_URL: contains forbidden xcconfig characters.\n";
+    }
+    
+    unless ($value =~ m{^https://[A-Za-z0-9.\-]+(?::(\d{1,5}))?(/[A-Za-z0-9._~!&*+,;:@%/\-]*)?$}) {
+        die "Invalid OPENCLAW_PUSH_RELAY_BASE_URL: expected https://host[:port][/path].\n";
+    }
+    
+    my $port = $1;
+    if (defined $port && int($port) > 65535) {
+        die "Invalid OPENCLAW_PUSH_RELAY_BASE_URL: port must be between 1 and 65535.\n";
+    }
+}
+
+my @args = @ARGV;
+while (@args) {
+    my $arg = shift @args;
+    last if $arg eq "--";
+    
+    if ($arg eq "--build-number") {
+        $BUILD_NUMBER = shift @args // "";
+    } elsif ($arg eq "--team-id") {
+        $TEAM_ID = shift @args // "";
+    } elsif ($arg eq "-h" || $arg eq "--help") {
+        usage();
+    } else {
+        die "Unknown argument: $arg\n";
+    }
+}
+
+if (!$BUILD_NUMBER) {
+    die "Missing required --build-number.\n";
+}
+
+if (!$TEAM_ID) {
+    my $cmd = "IOS_ALLOW_KEYCHAIN_TEAM_FALLBACK=1 bash '$TEAM_HELPER'";
+    run3($cmd, \undef, \my $out, \my $err);
+    $? == 0 or die "Failed to get team ID: $err";
+    chomp($out);
+    $TEAM_ID = $out;
+}
+
+if (!$TEAM_ID) {
+    die "Could not resolve Apple Team ID. Set IOS_DEVELOPMENT_TEAM or sign into Xcode.\n";
+}
+
+if (!$PUSH_RELAY_BASE_URL) {
+    die "Missing OPENCLAW_PUSH_RELAY_BASE_URL (or IOS_PUSH_RELAY_BASE_URL) for beta relay registration.\n";
+}
+
+validate_push_relay_base_url($PUSH_RELAY_BASE_URL);
+
+$PUSH_RELAY_BASE_URL_XCCONFIG = $PUSH_RELAY_BASE_URL;
+$PUSH_RELAY_BASE_URL_XCCONFIG =~ s{//}{\$\(OPENCLAW_URL_SLASH\)\$\(OPENCLAW_URL_SLASH\)}g;
+
+prepare_build_dir();
+
+{
+    my $cmd = "cd '$ROOT_DIR' && node --import tsx '$VERSION_SYNC_HELPER' --check";
+    system($cmd) == 0 or die "Version sync check failed\n";
+}
+
+{
+    my $cmd = "cd '$ROOT_DIR' && node --import tsx '$IOS_VERSION_HELPER' --field canonicalVersion";
+    run3($cmd, \undef, \my $out, \my $err);
+    $? == 0 or die "Failed to get iOS version: $err";
+    chomp($out);
+    $IOS_VERSION = $out;
+}
+
+if (!$IOS_VERSION) {
+    die "Unable to resolve iOS version from $ROOT_DIR/apps/ios/version.json.\n";
+}
+
+{
+    my $cmd = "bash '$VERSION_HELPER' --build-number '$BUILD_NUMBER'";
+    system($cmd) == 0 or die "Version helper failed\n";
+}
+
+my $beta_config_content = <<EOF;
+// Auto-generated by scripts/ios-beta-prepare.sh.
+// Local beta-release override; do not commit.
+OPENCLAW_CODE_SIGN_STYLE = Automatic
+OPENCLAW_DEVELOPMENT_TEAM = $TEAM_ID
+OPENCLAW_IOS_SELECTED_TEAM = $TEAM_ID
+OPENCLAW_APP_BUNDLE_ID = ai.openclaw.client
+OPENCLAW_SHARE_BUNDLE_ID = ai.openclaw.client.share
+OPENCLAW_ACTIVITY_WIDGET_BUNDLE_ID = ai.openclaw.client.activitywidget
+OPENCLAW_WATCH_APP_BUNDLE_ID = ai.openclaw.client.watchkitapp
+OPENCLAW_WATCH_EXTENSION_BUNDLE_ID = ai.openclaw.client.watchkitapp.extension
+OPENCLAW_APP_PROFILE =
+OPENCLAW_SHARE_PROFILE =
+OPENCLAW_PUSH_TRANSPORT = relay
+OPENCLAW_PUSH_DISTRIBUTION = official
+OPENCLAW_URL_SLASH = /
+OPENCLAW_PUSH_RELAY_BASE_URL = $PUSH_RELAY_BASE_URL_XCCONFIG
+OPENCLAW_PUSH_APNS_ENVIRONMENT = production
+EOF
+
+write_generated_file($BETA_XCCONFIG, $beta_config_content);
+
+{
+    my $cmd = "cd '$IOS_DIR' && xcodegen generate";
+    system($cmd) == 0 or die "xcodegen failed\n";
+}
+
+print "Prepared iOS beta release: version=$IOS_VERSION build=$BUILD_NUMBER team=$TEAM_ID\n";
+print "XCODE_XCCONFIG_FILE=$BETA_XCCONFIG\n";
