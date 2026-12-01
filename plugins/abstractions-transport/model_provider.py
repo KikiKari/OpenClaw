@@ -1,6 +1,7 @@
 """Resolve model identifiers to the provider used by translation workers."""
 import os
 DOCKER_MODELS = {
+    "qwen3-coder:30b": "ai/qwen3-coder:30B",
     "deepcoder:14b-preview-q4_K_M": "ai/deepcoder-preview:14B-Q4_K_M",
     "gemma4:12b": "ai/gemma4:12b",
     "ministral-3:14b": "ai/ministral3:14B",
