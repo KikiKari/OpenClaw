@@ -116,13 +116,9 @@ MAX_BYTES = 200_000
 # Reihenfolge der Ausweichmodelle. Geprueft gegen das Konto: die Anbieter von
 # OpenAI und Anthropic sind dort ueber die Privatsphaere-Einstellung
 # ausgeschlossen ("All providers have been ignored"), diese hier antworten.
-MODELLE: List[str] = [
-    "qwen/qwen3-coder",
-    "deepseek/deepseek-chat-v3.1",
-    "z-ai/glm-4.6",
-    "mistralai/codestral-2508",
-    "qwen/qwen-2.5-coder-32b-instruct",
-]
+from model_phases import PHASE_MODELS
+MODELLE: List[str] = list(PHASE_MODELS["external"])
+
 API_URL = "https://openrouter.ai/api/v1/chat/completions"
 ZEITLIMIT = 240
 VERSUCHE = 3
@@ -563,7 +559,7 @@ def _modell_code_bereinigen(text: str, zielsprache: str) -> str:
 
 
 def modell_fragen(quelle: str, quellsprache: str, zielsprache: str,
-                  name: str, schluessel: str) -> Optional[str]:
+                  name: str, schluessel: str, modellphase=None) -> Optional[str]:
     """
     Laesst eine Quelldatei in die Zielsprache uebersetzen.
 
@@ -580,12 +576,22 @@ def modell_fragen(quelle: str, quellsprache: str, zielsprache: str,
         auftrag += hinweis + "\n"
     auftrag += f"\n----- Beginn {name} -----\n{quelle}\n----- Ende {name} -----"
 
-    modelle = [os.environ["ABSTRACTIONS_MODELL"]] if os.environ.get("ABSTRACTIONS_MODELL") else MODELLE
+    override = os.environ.get("ABSTRACTIONS_MODELL")
+    if modellphase:
+        from model_phases import models_for_phase
+        modelle = models_for_phase(modellphase, override)
+    else:
+        modelle = [override] if override else MODELLE
 
+    from model_provider import resolve_model
     for modell in modelle:
+        api_url, provider_modell, credential, provider = resolve_model(modell, schluessel)
+        if provider in ("openai", "openrouter") and not credential:
+            logger.warning("%s -> %s: Zugang für %s fehlt", name, zielsprache, provider)
+            continue
         for versuch in range(1, VERSUCHE + 1):
             rumpf = json.dumps({
-                "model": modell,
+                "model": provider_modell,
                 "messages": [
                     {"role": "system", "content": system_anweisung(zielsprache)},
                     {"role": "user", "content": auftrag},
@@ -593,12 +599,13 @@ def modell_fragen(quelle: str, quellsprache: str, zielsprache: str,
                 "temperature": 0.1,
                 "max_tokens": 8000,
             }).encode("utf-8")
-            anfrage = urllib.request.Request(API_URL, data=rumpf, headers={
-                "Authorization": f"Bearer {schluessel}",
-                "Content-Type": "application/json",
-                "HTTP-Referer": "https://github.com/KikiKari/Projects",
-                "X-Title": "Abstractions Manager",
-            })
+            headers = {"Content-Type": "application/json"}
+            if credential:
+                headers["Authorization"] = f"Bearer {credential}"
+            if provider == "openrouter":
+                headers.update({"HTTP-Referer": "https://github.com/KikiKari/Projects",
+                                "X-Title": "Abstractions Manager"})
+            anfrage = urllib.request.Request(api_url, data=rumpf, headers=headers)
             try:
                 with urllib.request.urlopen(anfrage, timeout=ZEITLIMIT) as antwort:
                     daten = json.loads(antwort.read().decode("utf-8"))
@@ -1097,7 +1104,7 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
 
             if plan is None:
                 code = modell_fragen(quelle, eintrag["sprache"], zielsprache,
-                                     eintrag["name"], schluessel)
+                                     eintrag["name"], schluessel, modellphase)
             else:
                 try:
                     job = plan["translation_jobs"][index]
@@ -1451,6 +1458,18 @@ def main() -> int:
                                uebergrosse_gesehen=uebergrosse_gesehen)
         zaehler = run_gateway_cycle(zustand, nodes, {'node1', 'node2'},
                                      lauf, zustand_speichern, priority=prioritaet)
+    elif ausfuehrung == 'standalone' and not argumente.probelauf:
+        from model_phases import run_gateway_cycle
+        uebergrosse_gesehen = set()
+        def standalone_lauf(node, phase, ende):
+            logger.info('Modellphase %s im eigenstaendigen Betrieb', phase)
+            return uebersetzen(inventar, zustand, prioritaet, argumente.anzahl,
+                               False, schluessel, state_saver=zustand_speichern,
+                               modellphase=phase, zyklusende=ende, max_auftraege=1,
+                               uebergrosse_gesehen=uebergrosse_gesehen)
+        zaehler = run_gateway_cycle(zustand, ['standalone'], {'standalone'},
+                                     standalone_lauf, zustand_speichern,
+                                     duration=12 * 60 * 60, priority=prioritaet)
     else:
         zaehler = uebersetzen(inventar, zustand, prioritaet, argumente.anzahl,
                               argumente.probelauf, schluessel, dispatcher, transport,
