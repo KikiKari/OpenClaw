@@ -1,6 +1,6 @@
 # Script Abstractions — Status
 
-**Letzter Lauf:** 2026-12-02 05:00 UTC
+**Letzter Lauf:** 2026-12-02 11:00 UTC
 
 Quelldateien werden in die jeweils geeigneten Zielsprachen portiert.
 Es werden vollstaendige Uebersetzungen abgelegt; Erzeugnisse ohne gueltige
@@ -8,7 +8,7 @@ Syntax oder mit Platzhaltern werden verworfen.
 
 ## Bestand
 
-GitHub-Stand: `245e351f6ecf8d7d5c806b432d9f451e8a0fe48e`
+GitHub-Stand: `f2a52049290b5d765e1c3bbe4f002aa115db2fc5`
 
 | Zielsprache | Dateien |
 |---|---:|
@@ -20,7 +20,7 @@ GitHub-Stand: `245e351f6ecf8d7d5c806b432d9f451e8a0fe48e`
 | java | 550 |
 | javascript | 2250 |
 | lua | 790 |
-| perl5 | 2483 |
+| perl5 | 2484 |
 | perl6 | 239 |
 | php | 507 |
 | powershell | 2386 |
@@ -28,24 +28,24 @@ GitHub-Stand: `245e351f6ecf8d7d5c806b432d9f451e8a0fe48e`
 | ruby | 803 |
 | shell | 1712 |
 | tcl | 2661 |
-| **gesamt** | **18724** |
+| **gesamt** | **18725** |
 
 ## Geladene Quellen
 
 | Prioritaet | Quelldateien | Bedeutung |
 |---|---:|---|
 | high | 314 | Betriebsscripte aus scripts-Verzeichnissen |
-| medium | 159 | uebriger ausfuehrbarer Code |
-| low | 56 | Markup und Stilvorlagen |
-| **gesamt** | **529** | nach Inhalt dedupliziert |
+| medium | 119 | uebriger ausfuehrbarer Code |
+| low | 91 | Markup und Stilvorlagen |
+| **gesamt** | **524** | nach Inhalt dedupliziert |
 
-Offene Sprachpaare in den geladenen Quellen: **5182**
+Offene Sprachpaare in den geladenen Quellen: **5011**
 
 ## Letzter Lauf
 
 - bearbeitete Quelldateien: 1
-- erzeugte Uebersetzungen: 0
-- verworfen: 9
+- erzeugte Uebersetzungen: 1
+- verworfen: 6
 
 ## Herkunft
 
