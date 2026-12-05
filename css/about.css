@@ -1,0 +1,84 @@
+/* abstraction-provenance: {"artifact_sha256": "0848765b27437f0e37d56b33324adac3f5297818a8031958ffbd3dbca21b0c33", "source_sha256": "4d5b014aaca7e09477e76d0b38d42f659e0eac71c569d8cc6d825d822cb898b6", "target_language": "css"} */
+/* about.html — portiert nach css */
+/* Quelle: html, OpenClaw@gateway1:skills/scripting-utils/references/powershell/about.html */
+/* auch in: OpenClaw@gateway2:skills/scripting-utils/references/powershell/about.html */
+/* Erzeugt: 2026-12-05 durch ABSTRACTIONS_MANAGER.py */
+
+:root {
+  color-scheme: light dark;
+}
+
+a[href="#main"],
+a[data-skip-to-ask-learn] {
+  z-index: 1070;
+}
+
+#unsupported-browser {
+  background-color: white;
+  color: black;
+  padding: 16px;
+  border-bottom: 1px solid grey;
+}
+
+#unsupported-browser > div {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+#unsupported-browser p:nth-of-type(1) {
+  font-size: 24px;
+}
+
+#unsupported-browser p:nth-of-type(2) {
+  font-size: 16px;
+  margin-top: 16px;
+}
+
+#unsupported-browser > div > div {
+  margin-top: 12px;
+}
+
+#unsupported-browser a:nth-of-type(1) {
+  background-color: #0078d4;
+  border: 1px solid #0078d4;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+#unsupported-browser a:nth-of-type(2) {
+  background-color: white;
+  padding: 6px 12px;
+  border: 1px solid #505050;
+  color: #171717;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+[data-ask-learn-modal-entry],
+[data-ask-learn-flyout-entry],
+[data-ask-learn-modal-entry-feedback],
+[data-ask-learn-flyout-entry-show-only] {
+  min-width: max-content;
+}
+
+#footer svg path:nth-of-type(1) {
+  fill-rule: evenodd;
+  clip-rule: evenodd;
+  fill: #fff;
+}
+
+#footer svg path:nth-of-type(2) {
+  fill-rule: evenodd;
+  clip-rule: evenodd;
+  fill: #06f;
+}
+
+#footer svg path:nth-of-type(3) {
+  fill: #fff;
+}
+
+#footer svg path:nth-of-type(4) {
+  fill: #06f;
+}
