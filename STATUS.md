@@ -1,6 +1,6 @@
 # Script Abstractions — Status
 
-**Letzter Lauf:** 2026-12-05 05:00 UTC
+**Letzter Lauf:** 2026-12-05 11:00 UTC
 
 Quelldateien werden in die jeweils geeigneten Zielsprachen portiert.
 Es werden vollstaendige Uebersetzungen abgelegt; Erzeugnisse ohne gueltige
@@ -8,44 +8,44 @@ Syntax oder mit Platzhaltern werden verworfen.
 
 ## Bestand
 
-GitHub-Stand: `0ea4658bc3b595ac2b4fb50aff3b5b49f23c4e0c`
+GitHub-Stand: `5974e57933fa73e17a6c08aac02734e45d4cef89`
 
 | Zielsprache | Dateien |
 |---|---:|
-| c | 540 |
-| cpp | 491 |
+| c | 542 |
+| cpp | 495 |
 | css | 55 |
-| fsharp | 515 |
-| go | 556 |
-| java | 608 |
-| javascript | 2295 |
-| lua | 841 |
-| perl5 | 2508 |
-| perl6 | 260 |
-| php | 559 |
-| powershell | 2426 |
-| python | 2412 |
-| ruby | 855 |
-| shell | 1763 |
-| tcl | 2713 |
-| **gesamt** | **19397** |
+| fsharp | 518 |
+| go | 563 |
+| java | 613 |
+| javascript | 2301 |
+| lua | 848 |
+| perl5 | 2513 |
+| perl6 | 265 |
+| php | 565 |
+| powershell | 2431 |
+| python | 2417 |
+| ruby | 863 |
+| shell | 1769 |
+| tcl | 2725 |
+| **gesamt** | **19483** |
 
 ## Geladene Quellen
 
 | Prioritaet | Quelldateien | Bedeutung |
 |---|---:|---|
 | high | 314 | Betriebsscripte aus scripts-Verzeichnissen |
-| medium | 159 | uebriger ausfuehrbarer Code |
-| low | 56 | Markup und Stilvorlagen |
-| **gesamt** | **529** | nach Inhalt dedupliziert |
+| medium | 119 | uebriger ausfuehrbarer Code |
+| low | 88 | Markup und Stilvorlagen |
+| **gesamt** | **521** | nach Inhalt dedupliziert |
 
-Offene Sprachpaare in den geladenen Quellen: **5134**
+Offene Sprachpaare in den geladenen Quellen: **4838**
 
 ## Letzter Lauf
 
-- bearbeitete Quelldateien: 70
-- erzeugte Uebersetzungen: 3
-- verworfen: 48
+- bearbeitete Quelldateien: 0
+- erzeugte Uebersetzungen: 0
+- verworfen: 5
 
 ## Herkunft
 
