@@ -1,0 +1,111 @@
+/* abstraction-provenance: {"artifact_sha256": "cd149408e3edd99878857dbff3ea30afd077ac76cc9d4cff777ba151c8d9f86c", "source_sha256": "5f1051ecfd7f7a7dbdb89449a4e356b1ff5b7daa5e21e2c82defb13ede719988", "target_language": "css"} */
+/* index.html — portiert nach css */
+/* Quelle: html, OpenClaw@gateway1:skills/scripting-utils/references/tcl/index.html */
+/* auch in: OpenClaw@gateway2:skills/scripting-utils/references/tcl/index.html */
+/* Erzeugt: 2026-12-05 durch ABSTRACTIONS_MANAGER.py */
+
+/* Tcl/Tk 8.6 Manual - styles extracted from index.html */
+
+/* External stylesheet referenced by the document (media="all") */
+@import url("/devsite.css") all;
+
+/* Viewport meta information (width=device-width, initial-scale=1) */
+@viewport {
+    width: device-width;
+    zoom: 1;
+}
+
+/* body bgcolor="white" text="black" */
+body {
+    background-color: white;
+    color: black;
+}
+
+/* Layout tables: border="0" cellspacing="0" width="780" */
+table {
+    border: 0;
+    border-collapse: collapse;
+    width: 780px;
+}
+
+/* cellpadding="0" */
+table[cellpadding="0"] td {
+    padding: 0;
+}
+
+/* Search bar table: cellpadding="2" */
+table[cellpadding="2"] td {
+    padding: 2px;
+}
+
+/* All images in the document carry border="0" */
+img[border="0"] {
+    border: 0;
+}
+
+/* Cell vertical alignment */
+td[valign="top"] {
+    vertical-align: top;
+}
+
+td[valign="middle"] {
+    vertical-align: middle;
+}
+
+/* Cell horizontal alignment */
+td[align="left"] {
+    text-align: left;
+}
+
+td[align="right"] {
+    text-align: right;
+}
+
+/* <br clear="all" /> */
+br[clear="all"] {
+    clear: both;
+}
+
+/* <font size=1>Hosted by</font> */
+font[size="1"] {
+    font-size: xx-small;
+}
+
+/* Presentational markup */
+b {
+    font-weight: bold;
+}
+
+small {
+    font-size: smaller;
+}
+
+/* Blue separator line above the search bar */
+div[style*="border-top: 2px solid #3163CE"] {
+    border-top: 2px solid #3163CE;
+    width: 780px;
+}
+
+/* Yellow separator line below the search bar */
+div[style*="border-top: 1px solid #FFCE00"] {
+    border-top: 1px solid #FFCE00;
+    margin-bottom: 2px;
+    width: 780px;
+}
+
+/* Google SiteSearch container */
+div[style*="display:table-cell"] {
+    display: table-cell;
+    vertical-align: middle;
+    margin: 0;
+}
+
+/* Google search text field: size="20" */
+input[type="text"][size="20"] {
+    width: 20ch;
+}
+
+/* Footer: <p align="center" class="footer"> */
+p.footer {
+    text-align: center;
+}
