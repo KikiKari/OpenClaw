@@ -1,0 +1,126 @@
+/* abstraction-provenance: {"artifact_sha256": "b436c86406efe25dc5016604716ec1becdfebff7a6cfdb3c29c17bceedcf04c7", "source_sha256": "e48c1623d8fdce193daf72caa7d76d4da5acf28c8842186c21c07f8cfddb5613", "target_language": "css"} */
+/* index.html — portiert nach css */
+/* Quelle: html, OpenClaw@gateway1:skills/scripting-utils/references/eggdrop/index.html */
+/* auch in: OpenClaw@gateway2:skills/scripting-utils/references/eggdrop/index.html */
+/* Erzeugt: 2026-12-05 durch ABSTRACTIONS_MANAGER.py */
+
+/* Stylesheet, abgeleitet aus den Stilinformationen von index.html */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+/* Kopfbereich */
+
+.header-wrapper,
+.header,
+.headertitle,
+.rel {
+  display: block;
+}
+
+.headertitle a {
+  text-decoration: none;
+}
+
+.rel a {
+  text-decoration: none;
+}
+
+/* Inhaltsbereich */
+
+.content-wrapper,
+.content,
+.document,
+.documentwrapper,
+.bodywrapper,
+.body {
+  display: block;
+}
+
+.sidebar {
+  float: left;
+}
+
+.sidebar h3 {
+  display: block;
+}
+
+/* Inhaltsverzeichnis */
+
+.toctree-wrapper.compound {
+  display: block;
+}
+
+p.caption {
+  display: block;
+}
+
+.toctree-l1,
+.toctree-l2 {
+  list-style: none;
+}
+
+ul.simple {
+  list-style: none;
+}
+
+a.reference.internal,
+a.reference.external {
+  text-decoration: none;
+}
+
+a.headerlink {
+  text-decoration: none;
+}
+
+/* Suche */
+
+[role="search"] {
+  display: block;
+}
+
+[role="search"] h3 {
+  margin-top: 1.5em;
+}
+
+form.search {
+  display: block;
+}
+
+form.search input[type="text"] {
+  display: inline-block;
+}
+
+form.search input[type="submit"] {
+  display: inline-block;
+}
+
+/* Fussbereich */
+
+.footer-wrapper,
+.footer {
+  display: block;
+}
+
+.footer .left {
+  float: left;
+}
+
+.footer .right {
+  float: right;
+}
+
+.footer .left a {
+  text-decoration: none;
+}
+
+/* Freisteller */
+
+.clearer {
+  clear: both;
+  height: 0;
+  overflow: hidden;
+}
