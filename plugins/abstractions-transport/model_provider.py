@@ -7,9 +7,7 @@ DOCKER_MODELS = {
     "ministral-3:14b": "ai/ministral3:14B",
     "deepseek-r1:8b": "ai/deepseek-r1-distill-llama:8B-Q4_K_M",
     "ministral-3:8b": "ai/ministral3:8B",
-    "nemotron-3-nano:4b": "ai/nemotron-3-nano:4b",
     "qwen3:8b": "ai/qwen3:8b",
-    "gemma4:e4b": "ai/gemma4:e4b",
     "embeddinggemma-2:270m": "ai/embeddinggemma-2",
 }
 
