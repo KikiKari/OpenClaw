@@ -17,6 +17,23 @@ REMOVED = {'gemma4:e4b', 'nemotron-3-nano:4b'}
 SKIP = {'.git', 'node_modules', '__pycache__', 'backups', 'logs', 'tmp', 'cache', '.cache', 'quellen', 'historical'}
 
 
+def select_docker_models(available):
+    resolved = {}
+    missing = []
+    for canonical, configured in DOCKER.items():
+        short = configured.removeprefix('docker.io/')
+        candidates = (configured, short, 'docker.io/' + short)
+        actual = next((name for name in candidates if name in available), None)
+        if actual is None:
+            missing.append(short)
+        else:
+            resolved[canonical] = actual
+    if missing:
+        raise SystemExit('Docker Model Runner is missing models: ' + ', '.join(sorted(missing))
+                         + '; available IDs: ' + ', '.join(sorted(available)))
+    return resolved
+
+
 def transform(source, filename):
     tree = ast.parse(source)
     raw = source.encode('utf-8')
@@ -108,10 +125,7 @@ def main():
     # Read the actual registry from inside each target container before mutation.
     with urllib.request.urlopen(BASE + '/models', timeout=30) as response:
         available = {m['id'] for m in json.load(response)['data']}
-    missing = sorted(set(DOCKER.values()) - available)
-    if missing:
-        raise SystemExit('Docker Model Runner is missing exact model IDs: ' + ', '.join(missing)
-                         + '; available IDs: ' + ', '.join(sorted(available)))
+    DOCKER.update(select_docker_models(available))
     if args.smoke:
         payload = json.dumps({'model': DOCKER[LOCAL[0]], 'messages': [
             {'role': 'user', 'content': 'Reply with OK.'}], 'max_tokens': 16, 'stream': False}).encode()
