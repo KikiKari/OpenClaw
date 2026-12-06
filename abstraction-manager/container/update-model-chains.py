@@ -12,7 +12,7 @@ import urllib.request
 
 LOCAL = ['ollama/ministral-3:14b', 'ollama/gemma4:12b', 'ollama/qwen3:8b', 'ollama/ministral-3:8b']
 DOCKER = dict(zip(LOCAL, ['ai/ministral3:14B', 'ai/gemma4:12b', 'ai/qwen3:8b', 'ai/ministral3:8B']))
-BASE = 'http://model-runner.docker.internal/engines/v1'
+BASE = os.environ.get('ABSTRACTIONS_LOCAL_API_BASE', 'http://model-runner.docker.internal/engines/v1').rstrip('/')
 REMOVED = {'gemma4:e4b', 'nemotron-3-nano:4b'}
 SKIP = {'.git', 'node_modules', '__pycache__', 'backups', 'logs', 'tmp', 'cache', '.cache', 'quellen', 'historical'}
 
