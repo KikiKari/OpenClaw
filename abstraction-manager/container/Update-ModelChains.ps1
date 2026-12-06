@@ -2,8 +2,8 @@
 # Patches both running containers and preserves their original files.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-$revision = 'a962a851a42483fcb0b5136a23e780251a74eb00'
-$expected = '28e2749a0cdcfb7deeaf41953a99b2adb908fc2d8e0a1d84249377053a93dd59'
+$revision = '4d85e9fac0339006424b90650e1456602f9e0211'
+$expected = '4d1a1f89a66d1f36c5e0d71eab95538e07a80be8968a41325d65c0ae82cb14a0'
 $directory = Join-Path $env:LOCALAPPDATA 'AbstractionManager\model-chains'
 New-Item -ItemType Directory -Force $directory | Out-Null
 $updater = Join-Path $directory 'update-model-chains.py'
@@ -76,6 +76,9 @@ foreach ($name in $targets) {
         Write-Host "$name has active work; it will load the updated Python modules on its next worker/manager process. No restart performed."
     } else { throw "Could not recheck $name before restart." }
     Invoke-Docker -Arguments @('exec', '--user', '0', $name, $python, '/tmp/update-model-chains.py') | Out-Host
+}
+foreach ($name in $targets) {
+    Invoke-Docker -Arguments @('exec', '--user', '0', $name, $containers[$name].Python, '/tmp/update-model-chains.py', '--smoke') | Out-Host
 }
 Write-Host "Reports and rollback files: $directory"
 Write-Host 'No model weights were removed. The Windows Companion app was not modified.'
