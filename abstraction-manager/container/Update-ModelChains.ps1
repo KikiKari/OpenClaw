@@ -33,13 +33,8 @@ foreach ($name in $targets) {
 foreach ($name in $targets) {
     $info = $containers[$name].Info
     $python = $containers[$name].Python
-    # Never interrupt an in-flight translation. This can wait for the current manager cycle.
-    do {
-        $status = & docker exec --user 0 $name $python /tmp/update-model-chains.py --idle
-        $exit = $LASTEXITCODE
-        if ($exit -eq 3) { Write-Host "${name}: waiting for the active translation cycle to finish..."; Start-Sleep -Seconds 15 }
-        elseif ($exit -ne 0) { throw "Cannot check active work in $name." }
-    } while ($exit -eq 3)
+    # Stage atomic file replacements now; loaded Python modules remain in memory.
+    # Restart is separately guarded below, so a long manager cycle never blocks installation.
     Invoke-Docker -Arguments @('exec', '--user', '0', $name, $python, '/tmp/update-model-chains.py', '--apply') | Out-Host
     $reportPath = Join-Path $directory "$name-models.json"
     Invoke-Docker -Arguments @('cp', "${name}:/tmp/abstraction-model-update.json", $reportPath) | Out-Null
