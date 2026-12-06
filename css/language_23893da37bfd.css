@@ -1,0 +1,32 @@
+/* abstraction-provenance: {"artifact_sha256": "7034319b77f27860786d0b21ebccdaddaf3b1a44afa2123e5b5d8e26a635872b", "source_sha256": "0f3530ed5a95fa71241e65119ede0362d09d6dbde8fbabfc84d844298613edb6", "target_language": "css"} */
+/* language.html — portiert nach css */
+/* Quelle: html, OpenClaw@gateway1:skills/scripting-utils/references/raku/language.html */
+/* auch in: OpenClaw@gateway2:skills/scripting-utils/references/raku/language.html */
+/* Erzeugt: 2026-12-05 durch ABSTRACTIONS_MANAGER.py */
+
+/* Aus language.html extrahierte Stilinformationen */
+
+/* Globale Bildlauf-Einstellungen des Dokuments */
+html {
+    scroll-padding-top: 60px;
+}
+
+/* Umschalter für Inhalts- und Indexanzeige in der Navigationsleiste */
+nav.navbar > div.navbar-item {
+    margin-left: auto;
+}
+
+/* Verstecktes Kontrollkästchen: unterdrückt Inhaltsverzeichnis und Index */
+#No-TOC {
+    visibility: collapse;
+}
+
+/* Hauptspalte der Seite */
+#main-column {
+    overflow-x: hidden;
+}
+
+/* Schalterbreite der Suchoptionen im Options-Dialog */
+.centreToggle {
+    --switch-width: 10.5;
+}
