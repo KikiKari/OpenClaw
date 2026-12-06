@@ -14,16 +14,13 @@ PHASE_MODELS = {
         "openrouter/z-ai/glm-5.3",
         "openrouter/deepseek/deepseek-v4.1-flash-1017",
         "openrouter/qwen/qwen3-coder-next",
-        "ollama/qwen3-coder:30b", "ollama/gemma4:12b",
-        "ollama/ministral-3:14b",
+        "ollama/ministral-3:14b", "ollama/gemma4:12b",
         "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
         "openai/gpt-6-luna", "openrouter/auto",
     ),
     "local": (
-        "ollama/qwen3-coder:30b", "ollama/gemma4:12b",
-        "ollama/ministral-3:14b", "ollama/qwen3:8b",
-        "ollama/ministral-3:8b", "ollama/gemma4:e4b",
-        "ollama/nemotron-3-nano:4b",
+        "ollama/ministral-3:14b", "ollama/gemma4:12b", "ollama/qwen3:8b",
+        "ollama/ministral-3:8b",
     ),
 }
 
@@ -72,7 +69,9 @@ def can_retry_failed(entry, phase, now=None):
     if (old, phase) in (('external', 'hybrid'), ('hybrid', 'local')):
         return True
     failed_at = entry.get('failed_at')
-    # Capacity rejection occurs before worker execution; retry after cooldown.
+    # A capacity rejection happens before a worker is started. Once the
+    # rejected attempt has been released by the transport it can be retried
+    # in the same phase after the normal cooldown.
     retryable_capacity = entry.get('failure_reason') == 'worker_capacity'
     return (old == phase and (phase == 'local' or retryable_capacity)
             and isinstance(failed_at, (int, float)) and not isinstance(failed_at, bool)
