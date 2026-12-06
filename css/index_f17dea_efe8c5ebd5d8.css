@@ -1,0 +1,13 @@
+/* abstraction-provenance: {"artifact_sha256": "e2e533f5ff45371756fff65d5984f30df7998746272e91a89508c439af2e16e6", "source_sha256": "f17deae3e31b89fd76d250bd20903b36591af417c97b34d987e923632be9ac37", "target_language": "css"} */
+/* index.html — portiert nach css */
+/* Quelle: html, OpenClaw@gateway1:skills/scripting-utils/references/raku/index.html */
+/* auch in: OpenClaw@gateway2:skills/scripting-utils/references/raku/index.html */
+/* Erzeugt: 2026-12-05 durch ABSTRACTIONS_MANAGER.py */
+
+html {
+  scroll-padding-top: 60px;
+}
+
+.centreToggle {
+  --switch-width: 10.5;
+}
