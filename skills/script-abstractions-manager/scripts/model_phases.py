@@ -8,19 +8,17 @@ PHASE_MODELS = {
         "openrouter/z-ai/glm-5.3",
         "openrouter/qwen/qwen3-coder-next",
         "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
-        "openai/gpt-6-luna", "openrouter/auto",
+        "openai/gpt-6-luna",
     ),
     "hybrid": (
-        "openrouter/z-ai/glm-5.3",
-        "openrouter/deepseek/deepseek-v4.1-flash-1017",
-        "openrouter/qwen/qwen3-coder-next",
-        "ollama/ministral-3:14b", "ollama/gemma4:12b",
+        "ollama/gemma4:12b", "ollama/qwen3.5:9b",
+        "openai/gpt-6-luna",
         "openrouter/nvidia/nemotron-3-ultra-550b-a55b:free",
-        "openai/gpt-6-luna", "openrouter/auto",
+        "openrouter/auto-code",
     ),
     "local": (
-        "ollama/ministral-3:14b", "ollama/gemma4:12b", "ollama/qwen3:8b",
-        "ollama/ministral-3:8b",
+        "ollama/mimo-v2.6:9b", "ollama/qwen3.5:9b", "ollama/gemma4:12b",
+        "ollama/qwen3.5:4b", "ollama/gemma4:e4b",
     ),
 }
 
