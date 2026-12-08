@@ -2,8 +2,8 @@
 # Updates both running containers.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-$revision = 'f58ca710cafae15c466fa7710c711b57155acb07'
-$expected = '45932c02986c3bc72243ef1fc4e1b372e5d666c53b8082d248dbc7a466db9420'
+$revision = '0bf7358bec787c70cfe478339f03eff467b585d0'
+$expected = '2163238bfd62d8a9e07ecb7c2e553a998b42957d1c672e98ee78c5cc61071224'
 $directory = Join-Path $env:LOCALAPPDATA 'AbstractionManager\model-chains'
 New-Item -ItemType Directory -Force $directory | Out-Null
 $updater = Join-Path $directory 'update-model-chains.py'
