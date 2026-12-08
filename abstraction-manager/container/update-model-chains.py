@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update installed Abstraction Manager phase lists without changing external models."""
+"""Update installed Abstraction Manager model phases and Docker resolution."""
 import argparse
 import ast
 import hashlib
@@ -10,10 +10,11 @@ import shutil
 import tempfile
 import urllib.request
 
-LOCAL = ['ollama/ministral-3:14b', 'ollama/gemma4:12b', 'ollama/qwen3:8b', 'ollama/ministral-3:8b']
-DOCKER = dict(zip(LOCAL, ['ai/ministral3:14B', 'ai/gemma4:12b', 'ai/qwen3:8b', 'ai/ministral3:8B']))
+EXTERNAL = ['openrouter/deepseek/deepseek-v4.1-flash-1017', 'openrouter/z-ai/glm-5.3', 'openrouter/qwen/qwen3-coder-next', 'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free', 'openai/gpt-6-luna']
+HYBRID = ['ollama/gemma4:12b', 'ollama/qwen3.5:9b', 'openai/gpt-6-luna', 'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/auto-code']
+LOCAL = ['ollama/mimo-v2.6:9b', 'ollama/qwen3.5:9b', 'ollama/gemma4:12b', 'ollama/qwen3.5:4b', 'ollama/gemma4:e4b']
+DOCKER = {model: 'ai/' + model.removeprefix('ollama/') for model in LOCAL}
 BASE = os.environ.get('ABSTRACTIONS_LOCAL_API_BASE', 'http://model-runner.docker.internal/engines/v1').rstrip('/')
-REMOVED = {'gemma4:e4b', 'nemotron-3-nano:4b'}
 SKIP = {'.git', 'node_modules', '__pycache__', 'backups', 'logs', 'tmp', 'cache', '.cache', 'quellen', 'historical'}
 
 
@@ -51,27 +52,15 @@ def transform(source, filename):
             phases = ast.literal_eval(node.value)
             if not isinstance(phases, dict) or not {'external', 'hybrid', 'local'} <= phases.keys():
                 raise ValueError('unsupported PHASE_MODELS in ' + filename)
-            hybrid = []
-            for model in phases['hybrid']:
-                if model == 'ollama/qwen3-coder:30b':
-                    model = LOCAL[0]
-                if model in {'ollama/' + m for m in REMOVED}:
-                    continue
-                if model == LOCAL[0] and model in hybrid:
-                    continue
-                hybrid.append(model)
-            if LOCAL[0] not in hybrid:
-                raise ValueError('hybrid chain has no Ministral replacement in ' + filename)
-            external = phases['external']
-            phases['hybrid'] = tuple(hybrid)
+            phases['external'] = tuple(EXTERNAL)
+            phases['hybrid'] = tuple(HYBRID)
             phases['local'] = tuple(LOCAL)
-            assert phases['external'] == external
             replacement = '{\n' + ''.join('    ' + repr(k) + ': ' + repr(v) + ',\n' for k, v in phases.items()) + '}'
             phase_count += 1
         elif 'DOCKER_MODELS' in names:
             models = ast.literal_eval(node.value)
             models.update({key.removeprefix('ollama/'): value for key, value in DOCKER.items()})
-            replacement = '{\n' + ''.join('    ' + repr(k) + ': ' + repr(v) + ',\n' for k, v in models.items() if k not in REMOVED) + '}'
+            replacement = '{\n' + ''.join('    ' + repr(k) + ': ' + repr(v) + ',\n' for k, v in models.items()) + '}'
         else:
             continue
         start = offsets[node.value.lineno - 1] + node.value.col_offset
@@ -91,6 +80,7 @@ def transform(source, filename):
             source_text = source_text.replace(marker, routed, 1)
         elif routed not in source_text:
             raise ValueError('Unrecognized resolver; no changes made: ' + filename)
+    source_text = source_text.replace('model == "openrouter/auto"', 'model in ("openrouter/auto", "openrouter/auto-code")')
     raw = source_text.encode('utf-8')
     compile(raw, filename, 'exec')
     return raw, phase_count
@@ -166,18 +156,15 @@ def main():
             url, name, key, provider = namespace['resolve_model'](canonical, '', {})
             if (url, name, provider) != (BASE + '/chat/completions', docker_id, 'docker'):
                 raise SystemExit('Docker resolver validation failed: ' + str(path))
-        assert namespace['resolve_model']('openrouter/auto', '', {})[1] == 'openrouter/auto'
+        assert namespace['resolve_model']('openrouter/auto-code', '', {})[1] == 'openrouter/auto-code'
         providers += 1
     if not providers:
         raise SystemExit('No supported model_provider resolver found; no changes made.')
     report = []
     for path, original, changed, phases in prepared:
         stat = path.stat()
-        backup = path.parent / 'backups' / 'model-chains' / (path.name + '.' + hashlib.sha256(original).hexdigest())
+        backup = None
         if args.apply and original != changed:
-            backup.parent.mkdir(parents=True, exist_ok=True)
-            if not backup.exists():
-                shutil.copy2(path, backup)
             fd, temporary = tempfile.mkstemp(prefix='.' + path.name, dir=path.parent)
             try:
                 with os.fdopen(fd, 'wb') as stream:
@@ -191,7 +178,7 @@ def main():
                     os.unlink(temporary)
         report.append({'path': str(path), 'changed': original != changed, 'phases': phases,
                        'before': hashlib.sha256(original).hexdigest(), 'after': hashlib.sha256(changed).hexdigest(),
-                       'backup': str(backup) if original != changed else None,
+                       'backup': None,
                        'uid': stat.st_uid, 'gid': stat.st_gid, 'mode': oct(stat.st_mode & 0o777)[2:]})
     Path(args.report).write_text(json.dumps(report, indent=2))
     print(json.dumps({'applied': args.apply, 'files': report, 'local': LOCAL, 'docker_models': DOCKER, 'docker_api_base': BASE}, indent=2))
