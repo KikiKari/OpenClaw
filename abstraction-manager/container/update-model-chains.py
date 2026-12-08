@@ -57,6 +57,8 @@ def transform(source, filename):
             phases['local'] = tuple(LOCAL)
             replacement = '{\n' + ''.join('    ' + repr(k) + ': ' + repr(v) + ',\n' for k, v in phases.items()) + '}'
             phase_count += 1
+        elif 'MODELS' in names and Path(filename).name == 'translation_worker.py':
+            replacement = repr(tuple(EXTERNAL))
         elif 'DOCKER_MODELS' in names:
             models = ast.literal_eval(node.value)
             models.update({key.removeprefix('ollama/'): value for key, value in DOCKER.items()})
@@ -135,7 +137,7 @@ def main():
         for base, dirs, names in os.walk(root, followlinks=False):
             dirs[:] = [d for d in dirs if d not in SKIP and not d.startswith('backup')]
             for name in names:
-                if name in {'model_phases.py', 'model_provider.py', 'phase-model_provider.py'}:
+                if name in {'model_phases.py', 'model_provider.py', 'phase-model_provider.py', 'translation_worker.py'}:
                     path = Path(base) / name
                     if path.is_file() and not path.is_symlink():
                         candidates.add(path)
