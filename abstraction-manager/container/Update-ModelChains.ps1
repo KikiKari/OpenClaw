@@ -1,9 +1,9 @@
 # Run in an administrative PowerShell on the Windows Docker host.
-# Patches both running containers and preserves their original files.
+# Updates both running containers.
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-$revision = '67ac35ce3132574cca9245abf49279820cefeb25'
-$expected = '6472b2d6e784a53591d0fa48803eb1a243426a14f0742b87dc22494cef713622'
+$revision = 'f58ca710cafae15c466fa7710c711b57155acb07'
+$expected = '45932c02986c3bc72243ef1fc4e1b372e5d666c53b8082d248dbc7a466db9420'
 $directory = Join-Path $env:LOCALAPPDATA 'AbstractionManager\model-chains'
 New-Item -ItemType Directory -Force $directory | Out-Null
 $updater = Join-Path $directory 'update-model-chains.py'
@@ -75,5 +75,5 @@ foreach ($name in $targets) {
 foreach ($name in $targets) {
     Invoke-Docker -Arguments @('exec', '--user', '0', $name, $containers[$name].Python, '/tmp/update-model-chains.py', '--smoke') | Out-Host
 }
-Write-Host "Reports and rollback files: $directory"
+Write-Host "Reports: $directory"
 Write-Host 'No model weights were removed. The Windows Companion app was not modified.'
