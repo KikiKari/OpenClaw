@@ -27,7 +27,6 @@ MODELS = (
     'openrouter/qwen/qwen3-coder-next',
     'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free',
     'openai/gpt-6-luna',
-    'openrouter/auto',
 )
 ATTEMPTS = 3
 MODEL_TIMEOUT = 240
