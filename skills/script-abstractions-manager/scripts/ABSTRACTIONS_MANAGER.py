@@ -1119,7 +1119,7 @@ def uebersetzen(inventar: List[Dict], zustand: Dict, prioritaet: str,
                     override = os.environ.get("ABSTRACTIONS_MODELL")
                     from model_phases import models_for_phase
                     modelle = models_for_phase(modellphase, override) if modellphase else ([override] if override else list(MODELLE))
-                    if job['selected_node'] not in ('node1', 'node2'):
+                    if job['selected_node'] in ('node3', 'node4'):
                         modelle = [modell for modell in modelle if not modell.startswith(('ollama/', 'ai/'))]
                         if not modelle:
                             logger.warning('  %s: Kein externes Modell für %s konfiguriert', zielsprache, job['selected_node'])
@@ -1352,13 +1352,10 @@ def main() -> int:
             spec.loader.exec_module(module)
             class GatewayDispatcher(module.JobDispatcher):
                 def select_node(self, job_weight):
-                    primary = {"heavy": ("node1", "node2", "node5", "node6"),
-                               "medium": ("node1", "node2", "node3", "node6"),
-                               "light": ("node2", "node1", "node3", "node4")}[job_weight]
-                    turns = getattr(self, "_node_turn", {})
-                    offset = turns.get(job_weight, 0) % len(primary)
-                    rotated = primary[offset:] + primary[:offset]
-                    preferred = rotated + tuple(node for node in
+                    primary = {"heavy": ("node2", "node1", "node6", "node5"),
+                               "medium": ("node2", "node3", "node4", "node6", "node5", "node1"),
+                               "light": ("node3", "node4", "node2", "node1", "node6", "node5")}[job_weight]
+                    preferred = primary + tuple(node for node in
                         ("node1", "node2", "node3", "node4", "node5", "node6") if node not in primary)
                     if getattr(self, "phase_node", None):
                         preferred = (self.phase_node,)
@@ -1374,9 +1371,6 @@ def main() -> int:
                         if states.get(node) is not True or not isinstance(device_id, str) or not device_id:
                             continue
                         if node_hat_reserve(node, device_id, frei):
-                            turns[job_weight] = ((primary.index(node) + 1) % len(primary)
-                                                 if node in primary else (offset + 1) % len(primary))
-                            self._node_turn = turns
                             return node
                         logger.warning("%s: Speicherreserve unterschritten oder nicht nachgewiesen", node)
                     return None
@@ -1456,7 +1450,7 @@ def main() -> int:
                                state_saver=zustand_speichern, modellphase=phase,
                                zyklusende=ende, max_auftraege=1,
                                uebergrosse_gesehen=uebergrosse_gesehen)
-        zaehler = run_gateway_cycle(zustand, nodes, {'node1', 'node2'},
+        zaehler = run_gateway_cycle(zustand, nodes, {'node1', 'node2', 'node5', 'node6'},
                                      lauf, zustand_speichern, priority=prioritaet)
     elif ausfuehrung == 'standalone' and not argumente.probelauf:
         from model_phases import run_gateway_cycle
