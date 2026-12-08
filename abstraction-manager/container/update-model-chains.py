@@ -14,6 +14,7 @@ EXTERNAL = ['openrouter/deepseek/deepseek-v4.1-flash-1017', 'openrouter/z-ai/glm
 HYBRID = ['ollama/gemma4:12b', 'ollama/qwen3.5:9b', 'openai/gpt-6-luna', 'openrouter/nvidia/nemotron-3-ultra-550b-a55b:free', 'openrouter/auto-code']
 LOCAL = ['ollama/mimo-v2.6:9b', 'ollama/qwen3.5:9b', 'ollama/gemma4:12b', 'ollama/qwen3.5:4b', 'ollama/gemma4:e4b']
 DOCKER = {model: 'ai/' + model.removeprefix('ollama/') for model in LOCAL}
+DOCKER['ollama/mimo-v2.6:9b'] = 'hf.co/bartowski/MiMo-V2.6-Distill-Qwen-9B-GGUF:Q4_K_M'
 BASE = os.environ.get('ABSTRACTIONS_LOCAL_API_BASE', 'http://model-runner.docker.internal/engines/v1').rstrip('/')
 SKIP = {'.git', 'node_modules', '__pycache__', 'backups', 'logs', 'tmp', 'cache', '.cache', 'quellen', 'historical'}
 
