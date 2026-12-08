@@ -1,6 +1,10 @@
 """Resolve model identifiers to the provider used by translation workers."""
 import os
 DOCKER_MODELS = {
+    "mimo-v2.6:9b": "ai/mimo-v2.6:9b",
+    "qwen3.5:9b": "ai/qwen3.5:9b",
+    "qwen3.5:4b": "ai/qwen3.5:4b",
+    "gemma4:e4b": "ai/gemma4:e4b",
     "qwen3-coder:30b": "ai/qwen3-coder:30B",
     "deepcoder:14b-preview-q4_K_M": "ai/deepcoder-preview:14B-Q4_K_M",
     "gemma4:12b": "ai/gemma4:12b",
@@ -30,7 +34,7 @@ def resolve_model(model, openrouter_key, environ=None):
         return (base + "/chat/completions", name,
                 env.get("OLLAMA_API_KEY", "").strip(), "docker" if docker else "ollama")
     # OpenRouter's virtual routing model itself is named "openrouter/auto".
-    name = (model if model == "openrouter/auto" else
+    name = (model if model in ("openrouter/auto", "openrouter/auto-code") else
             model[len("openrouter/"):] if model.startswith("openrouter/") else model)
     return ("https://openrouter.ai/api/v1/chat/completions", name,
             openrouter_key.strip(), "openrouter")
