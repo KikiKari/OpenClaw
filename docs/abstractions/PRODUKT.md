@@ -36,9 +36,7 @@ Der [Katalog](https://abstractions-two.vercel.app/) bietet Sprachfilter, Dateisu
 
 Der Pool übernimmt zusätzlich Sprachinhalte aus [Projects: abstractions](https://github.com/KikiKari/Projects/tree/abstractions). Gleiche Inhalte werden zusammengefasst, unterschiedliche Varianten bei Pfadkollision erhalten. Der Abgleich arbeitet einseitig in Richtung OpenClaw-Katalog. Veröffentlichung und Katalogbereitstellung folgen der jeweiligen Repository- und Deploymentkonfiguration.
 
-<image source="notion-file-block://41a8d8ad-3db9-8122-84e4-fdee54ea8e17/46425122-42d6-449f-9e21-7563e36e6366?space_id=88e8d8ad-3db9-812e-abb7-0003106dfb17&name=abstraktionskatalog.png">
-Katalogansicht mit Sprachfilter, Suche und Dateiliste; Bildschirmaufnahme des Produktionsstands
-</image>
+[Katalogansicht mit Sprachfilter, Suche und Dateiliste; Bildschirmaufnahme des Produktionsstands](https://app.notion.com/p/4168d8ad3db981cd9ab4e7935df22343)
 
 [Fehlerkatalog](https://app.notion.com/p/4288d8ad3db9810891bbf9d4152f844d)
 
