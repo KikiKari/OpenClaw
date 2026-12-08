@@ -366,12 +366,33 @@ dort entstehen die ausführlichen Projektdokumentationen:
 | Gateway-Workspace | täglich ~06:15 und ~18:15 Uhr |
 | Script-Abstraktionen | täglich ~04:35 und ~13:35 Uhr |
 
-## Abstraction Manager: Entwicklungs- und Betriebsstand (24.11.2026)
+## Abstraction Manager und Observer
 
-Die Arbeiten [0PE-265](https://linear.app/0penclaw/issue/0PE-265), [0PE-267](https://linear.app/0penclaw/issue/0PE-267), [0PE-277](https://linear.app/0penclaw/issue/0PE-277) und [0PE-278](https://linear.app/0penclaw/issue/0PE-278) verbinden die Spracherweiterung mit Projects, Gateway-Nodes und dem unabhängigen Observer. Der Runner erstellt einen commitgebundenen Quellenindex und Gateway-Auftrag; das Gateway verteilt Teilaufträge und der Runner prüft authentifizierte Ergebnisse. Die Modellkette über OpenRouter umfasst qwen/qwen3-coder, deepseek/deepseek-chat-v3.1, z-ai/glm-4.6, mistralai/codestral-2508 und qwen/qwen-2.5-coder-32b-instruct; `ABSTRACTIONS_MODELL` kann die Auswahl ersetzen.
+Der Gateway-Manager verarbeitet die konfigurierten Quellen in einem Sechs-Stunden-Zyklus und verteilt Übersetzungsaufträge an die OpenClaw-Nodes. Der eigenständige Windows-Docker-Manager arbeitet in einem eigenen Zwölf-Stunden-Zyklus. Übersetzungen werden für die konfigurierten Zielsprachen erstellt und auf Syntax geprüft.
 
-Der Observer läuft über Cron und erfasst Lauf-, Node-, Dependabot- und Anbieterzustände einschließlich Transport-, Rate-, Nutzungs- und Billing-Grenzen. Befunde werden projektbezogen priorisiert und mit bestehenden Linear-Issues einschließlich abgeschlossener und duplizierter Einträge abgeglichen; 0PE-277 bleibt das Entwicklungsissue. Projekt-Activity kann über bestehende Linear-Slack-Verknüpfungen weitergeleitet werden. Die konkrete Zustellung ist je Projekt zu belegen.
+Der Observer läuft getrennt im Drei-Stunden-Takt ohne Chat-Zustellung. Er erfasst Zustände von Aufträgen, Transport, Anbietern und Veröffentlichungen und ordnet sie anhand seines erweiterbaren Fehlerkatalogs ein. Ein Katalogeintrag löst für sich keine automatische Korrektur aus.
 
-**Nachweisstand:** [Projects-Lauf 388](https://github.com/KikiKari/Projects/actions/runs/45316876792) erstellte beide Artefakte, erreichte aber keinen vollständig bestätigten Rücktransport. Der [nachfolgende Lauf](https://github.com/KikiKari/Projects/actions/runs/45367050896) verarbeitet Teilaufträge; ein Node-Auftrag meldete `provider_invalid_response`. Linear lehnte die neue Issue-Anlage wegen der kostenlosen Issue-Grenze ab. Ein vollständiger produktiver Durchlauf mit authentifizierter Rückgabe bleibt nachzuweisen.
+Die Gateway-Phasenkonfiguration und die Node-Zuordnung stehen im folgenden Abschnitt. Die Windows-Docker-Umgebung verwendet Docker Model Runner und eine eigene Modellsteuerung.
 
-[Vercel](https://vercel.com/openclaw-vercel-project): Das Projekt `abstractions` zeigt Produktions-Deployments von `gateway1-abstractions` und Preview-Deployments von `main` und `gateway1`; der aktuelle Zustand ist jeweils am Deployment zu prüfen. Weitere Einzelheiten stehen in der [Abstraction-Manager-Dokumentation](https://app.notion.com/p/4168d8ad3db981cd9ab4e7935df22343).
+## Modellphasen: Gateway-Konfiguration
+
+Die Reihenfolge der Modellketten stammt aus `model_phases.py`:
+
+- **Extern:** `openrouter/deepseek/deepseek-v4.1-flash-1017` → `openrouter/z-ai/glm-5.3` → `openrouter/qwen/qwen3-coder-next` → `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` → `openai/gpt-6-luna` → `openrouter/auto`.
+- **Hybrid:** `openrouter/z-ai/glm-5.3` → `openrouter/deepseek/deepseek-v4.1-flash-1017` → `openrouter/qwen/qwen3-coder-next` → `ollama/ministral-3:14b` → `ollama/gemma4:12b` → `openrouter/nvidia/nemotron-3-ultra-550b-a55b:free` → `openai/gpt-6-luna` → `openrouter/auto`.
+- **Lokal:** `ollama/ministral-3:14b` → `ollama/gemma4:12b` → `ollama/qwen3:8b` → `ollama/ministral-3:8b`.
+
+
+
+**Lokale Auftragsparameter:** Gateway und Node 2 verwenden Ollama; der eigenständige Docker Model Runner verwendet abweichende `ai/`-Kennungen.
+
+| Ollama | Docker Model Runner |
+| --- | --- |
+| `ollama/gemma4:12b` | `ai/gemma4:12b` |
+| `ollama/ministral-3:14b` | `ai/ministral3:14B` |
+| `ollama/qwen3:8b` | `ai/qwen3:8b` |
+| `ollama/ministral-3:8b` | `ai/ministral3:8B` |
+
+**Node-Zuordnung:** Gateway und ARM64-Node 2 stellen lokale Ollama-Modelle bereit. Node 2 hat Vorrang für schwere Übersetzungsaufträge. Node 3 und Node 4 verwenden externe Modelle. Die Windows-Docker-Container `openclaw-node` und `abstractions-manager` verwenden Docker Model Runner; der native Windows-Companion ist davon getrennt. `ABSTRACTIONS_MODELL` kann die Standardauswahl ersetzen; Modellliste, Versuchsanzahl und Timeout werden im Auftrag übergeben.
+
+[Produktdokumentation](https://app.notion.com/p/4168d8ad3db981cd9ab4e7935df22343) · [Modellphasen und Node-Zuordnung](https://app.notion.com/p/4288d8ad3db98125a962e3f774c3f4c5)
