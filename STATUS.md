@@ -54,3 +54,7 @@ Offene Sprachpaare in den geladenen Quellen: **4793**
 - `KikiKari/Onboarding` — main
 
 Erzeugt von `abstractions/ABSTRACTIONS_MANAGER.py`.
+
+## Modellphasen und Node-Zuordnung
+
+Die Konfiguration der Modellphasen und die Node-Zuordnung sind in [Modellphasen und Node-Zuordnung](https://app.notion.com/p/kikikari/Modellphasen-und-Node-Zuordnung-4288d8ad3db98125a962e3f774c3f4c5) beschrieben. Die Bestands- und Laufzahlen oben beziehen sich auf den angegebenen letzten Lauf.
