@@ -8,15 +8,13 @@ Dieser Branch wird automatisch 2× täglich synchronisiert (`auto: gateway-sync`
 Gateway 1 kann folgende Nodes als Worker/Relay verwenden — je nach
 Verfügbarkeit, Erreichbarkeit und Priorität (Tailscale VPN / Fallback WireGuard):
 
-| Node | Kapazität | Typ | Anmerkung |
-| --- | --- | --- | --- |
-| node2 | medium | Server | Stabil, Fallback |
-| node3 | medium | Server | Bedingt verfügbar |
-| node5 | low | Redmi Note 11S | Mobile, wenn online |
-| node7 | high | Server | Docker, schwere Jobs |
-| node4, node6, node8 | — | — | Je nach Konfiguration |
-
-Docker-Container auf den Nodes werden für rechenintensive Jobs verwendet.
+| Node | Umgebung | Verwendung |
+| --- | --- | --- |
+| node2 | ARM64-Server | Vorrang für schwere Aufträge, lokale Ollama-Modelle |
+| node3 | Linux-Server | Externe Modellanfragen |
+| node4 | Redmi Note 11S | Externe Modellanfragen |
+| node5-abstractions | Windows | Separater Abstraction-Worker |
+| node6 | Windows-Docker | Docker Model Runner |
 
 ## Workspace-Inhalte
 
@@ -87,4 +85,6 @@ Die Reihenfolge der Modellketten stammt aus `model_phases.py`:
 | `ollama/qwen3:8b` | `ai/qwen3:8b` |
 | `ollama/ministral-3:8b` | `ai/ministral3:8B` |
 
-**Node-Zuordnung:** Das Gateway (Node1) und Node2 stellen lokale Ollama-Modelle bereit. Node3, Node4, Node5-Abstractions und Node6 arbeiten als eigenständige Worker ohne eigenen Ollama-Dienst; sie verwenden für ihre Aufträge die geeigneten externen Modelle. Node5-Abstractions ist der zusätzliche pluginfähige Windows-Node-Host für `abstractions.translate.v1`; der native Windows-Companion ist davon getrennt. Die eigenständigen Windows-Docker-Container `abstractions-manager` und `openclaw-node` verwenden den Docker Model Runner mit `ai/`-Modellkennungen und einer eigenen, vom Gateway getrennten Modellsteuerung. `ABSTRACTIONS_MODELL` kann die Standardauswahl ersetzen; Modellliste, Versuchsanzahl und Timeout werden im Auftrag übergeben. Eine Syntaxprüfung ist eine fachliche Prüfung der jeweiligen Programmiersprache.
+**Node-Zuordnung:** Gateway und ARM64-Node 2 stellen lokale Ollama-Modelle bereit. Node 2 hat Vorrang für schwere Übersetzungsaufträge. Node 3 und Node 4 verwenden externe Modelle. Die Windows-Docker-Container `openclaw-node` und `abstractions-manager` verwenden Docker Model Runner; der native Windows-Companion ist davon getrennt. `ABSTRACTIONS_MODELL` kann die Standardauswahl ersetzen; Modellliste, Versuchsanzahl und Timeout werden im Auftrag übergeben.
+
+[Produktdokumentation](https://app.notion.com/p/4168d8ad3db981cd9ab4e7935df22343) · [Modellphasen und Node-Zuordnung](https://app.notion.com/p/4288d8ad3db98125a962e3f774c3f4c5)
