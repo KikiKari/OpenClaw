@@ -1,6 +1,6 @@
 # Script Abstractions — Status
 
-**Letzter Lauf:** 2026-12-13 23:00 UTC
+**Letzter Lauf:** 2026-12-14 11:00 UTC
 
 Quelldateien werden in die jeweils geeigneten Zielsprachen portiert.
 Es werden vollstaendige Uebersetzungen abgelegt; Erzeugnisse ohne gueltige
@@ -8,48 +8,48 @@ Syntax oder mit Platzhaltern werden verworfen.
 
 ## Bestand
 
-GitHub-Stand: `a9994aee197192ace69c65c777d86249e778bd15`
+GitHub-Stand: `8644c5e2376324bd0775f369fe73192b4a9a2f3d`
 
 | Zielsprache | Dateien |
 |---|---:|
-| c | 592 |
-| cpp | 603 |
+| c | 593 |
+| cpp | 609 |
 | css | 61 |
-| fsharp | 580 |
-| go | 595 |
-| java | 682 |
+| fsharp | 584 |
+| go | 598 |
+| java | 684 |
 | javascript | 2372 |
-| lua | 948 |
-| perl5 | 2596 |
-| perl6 | 342 |
+| lua | 949 |
+| perl5 | 2600 |
+| perl6 | 344 |
 | php | 690 |
-| powershell | 2525 |
-| python | 2513 |
-| ruby | 980 |
-| shell | 1875 |
-| tcl | 2824 |
-| **gesamt** | **20778** |
+| powershell | 2527 |
+| python | 2514 |
+| ruby | 984 |
+| shell | 1876 |
+| tcl | 2830 |
+| **gesamt** | **20815** |
 
 ## Geladene Quellen
 
 | Prioritaet | Quelldateien | Bedeutung |
 |---|---:|---|
-| high | 314 | Betriebsscripte aus scripts-Verzeichnissen |
+| high | 343 | Betriebsscripte aus scripts-Verzeichnissen |
 | medium | 121 | uebriger ausfuehrbarer Code |
-| low | 89 | Markup und Stilvorlagen |
-| **gesamt** | **524** | nach Inhalt dedupliziert |
+| low | 57 | Markup und Stilvorlagen |
+| **gesamt** | **521** | nach Inhalt dedupliziert |
 
-Offene Sprachpaare in den geladenen Quellen: **4871**
+Offene Sprachpaare in den geladenen Quellen: **4823**
 
 ## Letzter Lauf
 
-- bearbeitete Quelldateien: 0
-- erzeugte Uebersetzungen: 0
-- verworfen: 8
+- bearbeitete Quelldateien: 250
+- erzeugte Uebersetzungen: 6
+- verworfen: 114
 
 ## Herkunft
 
-- `KikiKari/OpenClaw` — main, gateway1
+- `KikiKari/OpenClaw` — main, gateway1, gateway2
 - `KikiKari/Projects` — alle Branches
 - `KikiKari/Onboarding` — main
 
