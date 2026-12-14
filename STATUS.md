@@ -49,7 +49,7 @@ Offene Sprachpaare in den geladenen Quellen: **4871**
 
 ## Herkunft
 
-- `KikiKari/OpenClaw` — main, gateway1, gateway2
+- `KikiKari/OpenClaw` — main, gateway1
 - `KikiKari/Projects` — alle Branches
 - `KikiKari/Onboarding` — main
 
