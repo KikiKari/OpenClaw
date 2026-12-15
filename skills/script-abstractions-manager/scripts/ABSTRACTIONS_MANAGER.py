@@ -597,7 +597,7 @@ def modell_fragen(quelle: str, quellsprache: str, zielsprache: str,
                     {"role": "user", "content": auftrag},
                 ],
                 "temperature": 0.1,
-                "max_tokens": 8000,
+                ("max_completion_tokens" if provider == "openai" else "max_tokens"): 8000,
             }).encode("utf-8")
             headers = {"Content-Type": "application/json"}
             if credential:
