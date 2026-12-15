@@ -1,6 +1,6 @@
 # Script Abstractions — Status
 
-**Letzter Lauf:** 2026-12-14 23:02 UTC
+**Letzter Lauf:** 2026-12-15 05:01 UTC
 
 Quelldateien werden in die jeweils geeigneten Zielsprachen portiert.
 Es werden vollstaendige Uebersetzungen abgelegt; Erzeugnisse ohne gueltige
@@ -8,7 +8,7 @@ Syntax oder mit Platzhaltern werden verworfen.
 
 ## Bestand
 
-GitHub-Stand: `ab4177c02a04c6abf8ef5f089209ae05e8534923`
+GitHub-Stand: `844277f197259c7c1257e258eedb880b3f7ca57b`
 
 | Zielsprache | Dateien |
 |---|---:|
@@ -35,17 +35,17 @@ GitHub-Stand: `ab4177c02a04c6abf8ef5f089209ae05e8534923`
 | Prioritaet | Quelldateien | Bedeutung |
 |---|---:|---|
 | high | 314 | Betriebsscripte aus scripts-Verzeichnissen |
-| medium | 161 | uebriger ausfuehrbarer Code |
-| low | 57 | Markup und Stilvorlagen |
-| **gesamt** | **532** | nach Inhalt dedupliziert |
+| medium | 124 | uebriger ausfuehrbarer Code |
+| low | 89 | Markup und Stilvorlagen |
+| **gesamt** | **527** | nach Inhalt dedupliziert |
 
-Offene Sprachpaare in den geladenen Quellen: **5122**
+Offene Sprachpaare in den geladenen Quellen: **4894**
 
 ## Letzter Lauf
 
-- bearbeitete Quelldateien: 230
-- erzeugte Uebersetzungen: 2
-- verworfen: 57
+- bearbeitete Quelldateien: 0
+- erzeugte Uebersetzungen: 0
+- verworfen: 7
 
 ## Herkunft
 
