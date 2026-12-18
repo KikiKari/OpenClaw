@@ -1,6 +1,6 @@
 # Script Abstractions — Status
 
-**Letzter Lauf:** 2026-12-18 11:01 UTC
+**Letzter Lauf:** 2026-12-18 17:00 UTC
 
 Quelldateien werden in die jeweils geeigneten Zielsprachen portiert.
 Es werden vollstaendige Uebersetzungen abgelegt; Erzeugnisse ohne gueltige
@@ -8,7 +8,7 @@ Syntax oder mit Platzhaltern werden verworfen.
 
 ## Bestand
 
-GitHub-Stand: `6116e34036c8d986512add661a96c4f18b2f10c3`
+GitHub-Stand: `998d9722e35da054fdb6b86111495e55b9309487`
 
 | Zielsprache | Dateien |
 |---|---:|
