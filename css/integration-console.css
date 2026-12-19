@@ -1,0 +1,194 @@
+/* abstraction-provenance: {"artifact_sha256": "bfe210a3ab82c1549635db284926e5fa80a7f90ada2abd35ece67c414e214e70", "source_sha256": "efd5d81684f6162e4e66285726512899ecabeb88c5bad7df68d322042d972e96", "target_language": "css"} */
+/* integration-console.html — portiert nach css */
+/* Quelle: html, openclaw-css@local:templates/sources/d5085af0e1de21cac61e100aca6b76c11e0070a04f841972fac128d198726ef2/assets/integration-console.html */
+/* auch in: openclaw-css@local:workspace-api-integration-engineer/assets/integration-console.html */
+/* Erzeugt: 2026-12-19 durch ABSTRACTIONS_MANAGER.py */
+
+.oc-surface {
+  padding: 24px;
+  background: #f8fbff;
+  color: #0d1b2f;
+  font: 16px/1.45 "Segoe UI", Inter, Arial, sans-serif;
+}
+
+.oc-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.oc-title h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.oc-title p {
+  margin: 6px 0 0;
+  color: #5e6d86;
+}
+
+.oc-state {
+  border: 1px solid #9cc5ef;
+  background: #ddecfb;
+  border-radius: 8px;
+  padding: 12px 14px;
+  min-width: 310px;
+  font-weight: 700;
+}
+
+.oc-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.oc-card,
+.oc-panel {
+  background: white;
+  border: 1px solid #d5dfeb;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(20, 36, 58, .04);
+}
+
+.oc-card {
+  padding: 18px;
+  min-height: 118px;
+}
+
+.oc-card span,
+.oc-label,
+dt,
+small {
+  color: #68768c;
+  font-weight: 700;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+.oc-card strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 30px;
+}
+
+.oc-card p,
+.oc-row p,
+.oc-panel p {
+  margin: 8px 0 0;
+  color: #53647d;
+}
+
+.oc-grid {
+  display: grid;
+  grid-template-columns: 390px 1fr;
+  gap: 18px;
+}
+
+.oc-panel {
+  padding: 20px;
+}
+
+.oc-panel h2 {
+  margin: 0 0 14px;
+  font-size: 20px;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: 105px 1fr;
+  gap: 10px 14px;
+  margin: 0;
+}
+
+dd {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.oc-widget {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #d8e3ef;
+  border-radius: 8px;
+  background: #f8fbff;
+  padding: 12px 14px;
+  margin-top: 10px;
+}
+
+.oc-row {
+  display: grid;
+  grid-template-columns: 1fr 80px;
+  gap: 16px;
+  border: 1px solid #d8e3ef;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-top: 12px;
+}
+
+.oc-row a {
+  color: #1266d6;
+  font-weight: 800;
+  text-decoration: none;
+  margin-right: 12px;
+}
+
+.oc-row strong {
+  font-size: 17px;
+}
+
+.oc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.oc-chips span {
+  border: 1px solid #c8d9ea;
+  background: #f3f8fe;
+  color: #53647d;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.oc-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+}
+
+@media (max-width: 700px) {
+  .oc-surface {
+    padding: 14px;
+  }
+
+  .oc-top,
+  .oc-grid,
+  .oc-bottom {
+    display: block;
+  }
+
+  .oc-state,
+  .oc-panel {
+    margin-top: 12px;
+    min-width: 0;
+  }
+
+  .oc-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .oc-row {
+    grid-template-columns: 1fr;
+  }
+
+  .oc-card strong {
+    font-size: 24px;
+  }
+}
