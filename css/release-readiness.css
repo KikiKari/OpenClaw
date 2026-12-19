@@ -1,0 +1,127 @@
+/* abstraction-provenance: {"artifact_sha256": "9e709ef465822fbfd2ff26920330fbf663922ed0b99b31b12db4f3567af900d5", "source_sha256": "2881f1a8983d28506183098f7be7b7b31cf9a462176c914803b07393cf3ac656", "target_language": "css"} */
+/* release-readiness.html — portiert nach css */
+/* Quelle: html, openclaw-css@local:templates/sources/0299635b184eefdbd82d7b1184c6e1f711f4a04e9a007f770af32fb62faa1943/assets/release-readiness.html */
+/* auch in: openclaw-css@local:workspace-release-coordinator/assets/release-readiness.html */
+/* Erzeugt: 2026-12-19 durch ABSTRACTIONS_MANAGER.py */
+
+.oc-surface {
+  padding: 24px;
+  background: #f6f8fb;
+  color: #172033;
+  font: 16px/1.45 "Segoe UI", Arial, sans-serif;
+}
+
+.oc-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: start;
+}
+
+.oc-top h1 {
+  margin: 0;
+  font-size: 28px;
+}
+
+.oc-top p {
+  margin: 6px 0;
+  color: #5d6b82;
+}
+
+.oc-state {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: #fff2cc;
+  border: 1px solid #e2bd55;
+  font-weight: 700;
+}
+
+.oc-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.oc-card,
+.oc-panel {
+  background: #fff;
+  border: 1px solid #d8e0ea;
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.oc-card span {
+  color: #65748a;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.oc-card strong {
+  display: block;
+  font-size: 26px;
+  margin-top: 6px;
+}
+
+.oc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.oc-panel h2 {
+  margin: 0 0 12px;
+}
+
+.oc-row {
+  border-left: 4px solid #2f6feb;
+  background: #f7faff;
+  padding: 10px 12px;
+  margin: 10px 0;
+}
+
+.oc-row.blocked {
+  border-color: #d29922;
+}
+
+.oc-row.missing {
+  border-color: #cf222e;
+}
+
+.oc-row strong {
+  display: block;
+}
+
+.oc-row small {
+  color: #617086;
+}
+
+.oc-boundary {
+  margin-top: 16px;
+  background: #fff7ed;
+  border-color: #f0b36b;
+}
+
+@media (max-width: 700px) {
+  .oc-surface {
+    padding: 14px;
+  }
+
+  .oc-top,
+  .oc-grid {
+    display: block;
+  }
+
+  .oc-state {
+    margin-top: 12px;
+  }
+
+  .oc-metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .oc-panel {
+    margin-top: 12px;
+  }
+}
