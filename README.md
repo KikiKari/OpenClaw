@@ -13,12 +13,12 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | Sprache | Aktive Dateien | Verzeichnis |
 | --- | ---: | --- |
 | JavaScript | 2417 | `javascript/` |
-| Perl 5 | 2688 | `perl5/` |
+| Perl 5 | 2690 | `perl5/` |
 | PowerShell | 2612 | `powershell/` |
 | Python | 2628 | `python/` |
 | Shell | 1986 | `shell/` |
 | Tcl | 2905 | `tcl/` |
-| Raku | 436 | `perl6/` |
+| Raku | 437 | `perl6/` |
 | Ruby | 1120 | `ruby/` |
 | Lua | 1061 | `lua/` |
 | Go | 619 | `go/` |
@@ -28,7 +28,7 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | PHP | 811 | `php/` |
 | F# | 636 | `fsharp/` |
 | CSS | 63 | `css/` |
-| **Gesamt** | **22063** | |
+| **Gesamt** | **22066** | |
 
 ## Vercel-Preview
 
