@@ -596,7 +596,7 @@ def modell_fragen(quelle: str, quellsprache: str, zielsprache: str,
                     {"role": "system", "content": system_anweisung(zielsprache)},
                     {"role": "user", "content": auftrag},
                 ],
-                "temperature": 0.1,
+                **({} if provider == "openai" and provider_modell == "gpt-6-luna" else {"temperature": 0.1}),
                 ("max_completion_tokens" if provider == "openai" else "max_tokens"): 8000,
             }).encode("utf-8")
             headers = {"Content-Type": "application/json"}
