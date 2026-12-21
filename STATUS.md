@@ -1,6 +1,6 @@
 # Script Abstractions — Status
 
-**Letzter Lauf:** 2026-12-21 05:01 UTC
+**Letzter Lauf:** 2026-12-21 11:09 UTC
 
 Quelldateien werden in die jeweils geeigneten Zielsprachen portiert.
 Es werden vollstaendige Uebersetzungen abgelegt; Erzeugnisse ohne gueltige
@@ -8,7 +8,7 @@ Syntax oder mit Platzhaltern werden verworfen.
 
 ## Bestand
 
-GitHub-Stand: `3c0a0ba414be93afa1c2e071e49d8eda9f8a946a`
+GitHub-Stand: `db61aafd74e7d98703a386ca8aecef43371955aa`
 
 | Zielsprache | Dateien |
 |---|---:|
@@ -24,28 +24,28 @@ GitHub-Stand: `3c0a0ba414be93afa1c2e071e49d8eda9f8a946a`
 | perl6 | 437 |
 | php | 811 |
 | powershell | 2612 |
-| python | 2628 |
+| python | 2629 |
 | ruby | 1120 |
 | shell | 1987 |
 | tcl | 2905 |
-| **gesamt** | **22072** |
+| **gesamt** | **22073** |
 
 ## Geladene Quellen
 
 | Prioritaet | Quelldateien | Bedeutung |
 |---|---:|---|
 | high | 316 | Betriebsscripte aus scripts-Verzeichnissen |
-| medium | 165 | uebriger ausfuehrbarer Code |
-| low | 59 | Markup und Stilvorlagen |
-| **gesamt** | **540** | nach Inhalt dedupliziert |
+| medium | 125 | uebriger ausfuehrbarer Code |
+| low | 91 | Markup und Stilvorlagen |
+| **gesamt** | **532** | nach Inhalt dedupliziert |
 
-Offene Sprachpaare in den geladenen Quellen: **5256**
+Offene Sprachpaare in den geladenen Quellen: **4941**
 
 ## Letzter Lauf
 
-- bearbeitete Quelldateien: 185
+- bearbeitete Quelldateien: 0
 - erzeugte Uebersetzungen: 0
-- verworfen: 80
+- verworfen: 8
 
 ## Herkunft
 
