@@ -1,6 +1,6 @@
 # Script Abstractions — Status
 
-**Letzter Lauf:** 2026-12-21 11:09 UTC
+**Letzter Lauf:** 2026-12-21 17:00 UTC
 
 Quelldateien werden in die jeweils geeigneten Zielsprachen portiert.
 Es werden vollstaendige Uebersetzungen abgelegt; Erzeugnisse ohne gueltige
@@ -8,27 +8,27 @@ Syntax oder mit Platzhaltern werden verworfen.
 
 ## Bestand
 
-GitHub-Stand: `db61aafd74e7d98703a386ca8aecef43371955aa`
+GitHub-Stand: `b3ebcaebad458fe553d7ba7463c5e38869076ac3`
 
 | Zielsprache | Dateien |
 |---|---:|
-| c | 635 |
-| cpp | 713 |
+| c | 646 |
+| cpp | 726 |
 | css | 63 |
-| fsharp | 636 |
-| go | 619 |
-| java | 736 |
-| javascript | 2417 |
-| lua | 1061 |
-| perl5 | 2692 |
-| perl6 | 437 |
-| php | 811 |
-| powershell | 2612 |
-| python | 2629 |
-| ruby | 1120 |
-| shell | 1987 |
-| tcl | 2905 |
-| **gesamt** | **22073** |
+| fsharp | 644 |
+| go | 626 |
+| java | 746 |
+| javascript | 2421 |
+| lua | 1074 |
+| perl5 | 2703 |
+| perl6 | 449 |
+| php | 822 |
+| powershell | 2623 |
+| python | 2633 |
+| ruby | 1124 |
+| shell | 1993 |
+| tcl | 2910 |
+| **gesamt** | **22203** |
 
 ## Geladene Quellen
 
