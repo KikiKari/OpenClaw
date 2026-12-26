@@ -14,21 +14,21 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | --- | ---: | --- |
 | JavaScript | 2540 | `javascript/` |
 | Perl 5 | 2841 | `perl5/` |
-| PowerShell | 2795 | `powershell/` |
+| PowerShell | 2796 | `powershell/` |
 | Python | 2818 | `python/` |
 | Shell | 2146 | `shell/` |
 | Tcl | 3045 | `tcl/` |
-| Raku | 600 | `perl6/` |
-| Ruby | 1294 | `ruby/` |
+| Raku | 601 | `perl6/` |
+| Ruby | 1295 | `ruby/` |
 | Lua | 1252 | `lua/` |
-| Go | 702 | `go/` |
+| Go | 703 | `go/` |
 | Java | 925 | `java/` |
 | C | 814 | `c/` |
 | C++ | 902 | `cpp/` |
 | PHP | 975 | `php/` |
-| F# | 819 | `fsharp/` |
+| F# | 821 | `fsharp/` |
 | CSS | 65 | `css/` |
-| **Gesamt** | **24533** | |
+| **Gesamt** | **24539** | |
 
 ## Vercel-Preview
 
