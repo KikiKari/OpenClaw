@@ -21,14 +21,14 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | Raku | 642 | `perl6/` |
 | Ruby | 1356 | `ruby/` |
 | Lua | 1311 | `lua/` |
-| Go | 711 | `go/` |
-| Java | 969 | `java/` |
-| C | 867 | `c/` |
-| C++ | 953 | `cpp/` |
+| Go | 713 | `go/` |
+| Java | 970 | `java/` |
+| C | 868 | `c/` |
+| C++ | 954 | `cpp/` |
 | PHP | 1024 | `php/` |
 | F# | 863 | `fsharp/` |
 | CSS | 65 | `css/` |
-| **Gesamt** | **25185** | |
+| **Gesamt** | **25190** | |
 
 ## Vercel-Preview
 
