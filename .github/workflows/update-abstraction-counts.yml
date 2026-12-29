@@ -25,14 +25,14 @@ permissions:
   contents: write
 concurrency:
   group: abstraction-counts-gateway1
-  queue: max
+  queue: single
   cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: gateway1-abstractions
       - name: Recompute and publish counts
