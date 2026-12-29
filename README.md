@@ -18,7 +18,7 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | Python | 2913 | `python/` |
 | Shell | 2238 | `shell/` |
 | Tcl | 3123 | `tcl/` |
-| Raku | 686 | `perl6/` |
+| Raku | 687 | `perl6/` |
 | Ruby | 1399 | `ruby/` |
 | Lua | 1349 | `lua/` |
 | Go | 725 | `go/` |
@@ -26,9 +26,9 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | C | 900 | `c/` |
 | C++ | 1007 | `cpp/` |
 | PHP | 1104 | `php/` |
-| F# | 930 | `fsharp/` |
+| F# | 931 | `fsharp/` |
 | CSS | 65 | `css/` |
-| **Gesamt** | **25806** | |
+| **Gesamt** | **25808** | |
 
 ## Vercel-Preview
 
