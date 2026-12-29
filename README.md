@@ -18,17 +18,17 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | Python | 2951 | `python/` |
 | Shell | 2281 | `shell/` |
 | Tcl | 3165 | `tcl/` |
-| Raku | 734 | `perl6/` |
+| Raku | 735 | `perl6/` |
 | Ruby | 1446 | `ruby/` |
-| Lua | 1395 | `lua/` |
+| Lua | 1396 | `lua/` |
 | Go | 747 | `go/` |
-| Java | 1050 | `java/` |
+| Java | 1051 | `java/` |
 | C | 948 | `c/` |
 | C++ | 1062 | `cpp/` |
 | PHP | 1165 | `php/` |
 | F# | 1003 | `fsharp/` |
 | CSS | 65 | `css/` |
-| **Gesamt** | **26483** | |
+| **Gesamt** | **26486** | |
 
 ## Vercel-Preview
 
