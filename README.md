@@ -25,10 +25,10 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | Java | 1004 | `java/` |
 | C | 902 | `c/` |
 | C++ | 1010 | `cpp/` |
-| PHP | 1117 | `php/` |
-| F# | 942 | `fsharp/` |
+| PHP | 1118 | `php/` |
+| F# | 945 | `fsharp/` |
 | CSS | 65 | `css/` |
-| **Gesamt** | **25842** | |
+| **Gesamt** | **25846** | |
 
 ## Vercel-Preview
 
