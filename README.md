@@ -12,23 +12,23 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 
 | Sprache | Aktive Dateien | Verzeichnis |
 | --- | ---: | --- |
-| JavaScript | 2576 | `javascript/` |
-| Perl 5 | 2915 | `perl5/` |
-| PowerShell | 2874 | `powershell/` |
-| Python | 2913 | `python/` |
-| Shell | 2238 | `shell/` |
-| Tcl | 3123 | `tcl/` |
-| Raku | 688 | `perl6/` |
-| Ruby | 1400 | `ruby/` |
-| Lua | 1349 | `lua/` |
-| Go | 727 | `go/` |
-| Java | 1005 | `java/` |
-| C | 906 | `c/` |
-| C++ | 1016 | `cpp/` |
-| PHP | 1123 | `php/` |
-| F# | 954 | `fsharp/` |
+| JavaScript | 2613 | `javascript/` |
+| Perl 5 | 2938 | `perl5/` |
+| PowerShell | 2907 | `powershell/` |
+| Python | 2945 | `python/` |
+| Shell | 2272 | `shell/` |
+| Tcl | 3156 | `tcl/` |
+| Raku | 723 | `perl6/` |
+| Ruby | 1437 | `ruby/` |
+| Lua | 1387 | `lua/` |
+| Go | 743 | `go/` |
+| Java | 1045 | `java/` |
+| C | 942 | `c/` |
+| C++ | 1055 | `cpp/` |
+| PHP | 1160 | `php/` |
+| F# | 994 | `fsharp/` |
 | CSS | 65 | `css/` |
-| **Gesamt** | **25872** | |
+| **Gesamt** | **26382** | |
 
 ## Vercel-Preview
 
