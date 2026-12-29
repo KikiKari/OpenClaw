@@ -26,9 +26,9 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | C | 906 | `c/` |
 | C++ | 1016 | `cpp/` |
 | PHP | 1123 | `php/` |
-| F# | 952 | `fsharp/` |
+| F# | 954 | `fsharp/` |
 | CSS | 65 | `css/` |
-| **Gesamt** | **25870** | |
+| **Gesamt** | **25872** | |
 
 ## Vercel-Preview
 
