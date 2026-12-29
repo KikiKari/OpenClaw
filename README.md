@@ -22,13 +22,13 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | Ruby | 1398 | `ruby/` |
 | Lua | 1346 | `lua/` |
 | Go | 723 | `go/` |
-| Java | 995 | `java/` |
+| Java | 996 | `java/` |
 | C | 895 | `c/` |
 | C++ | 1004 | `cpp/` |
 | PHP | 1087 | `php/` |
-| F# | 913 | `fsharp/` |
+| F# | 914 | `fsharp/` |
 | CSS | 65 | `css/` |
-| **Gesamt** | **25747** | |
+| **Gesamt** | **25749** | |
 
 ## Vercel-Preview
 
