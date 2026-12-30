@@ -16,19 +16,19 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | Perl 5 | 2953 | `perl5/` |
 | PowerShell | 2933 | `powershell/` |
 | Python | 2975 | `python/` |
-| Shell | 2304 | `shell/` |
+| Shell | 2305 | `shell/` |
 | Tcl | 3179 | `tcl/` |
 | Raku | 753 | `perl6/` |
 | Ruby | 1463 | `ruby/` |
 | Lua | 1411 | `lua/` |
 | Go | 763 | `go/` |
-| Java | 1068 | `java/` |
+| Java | 1069 | `java/` |
 | C | 966 | `c/` |
 | C++ | 1086 | `cpp/` |
 | PHP | 1183 | `php/` |
 | F# | 1028 | `fsharp/` |
 | CSS | 68 | `css/` |
-| **Gesamt** | **26771** | |
+| **Gesamt** | **26773** | |
 
 ## Vercel-Preview
 
