@@ -14,8 +14,8 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | --- | ---: | --- |
 | JavaScript | 2629 | `javascript/` |
 | Perl 5 | 2949 | `perl5/` |
-| PowerShell | 2922 | `powershell/` |
-| Python | 2960 | `python/` |
+| PowerShell | 2923 | `powershell/` |
+| Python | 2961 | `python/` |
 | Shell | 2292 | `shell/` |
 | Tcl | 3170 | `tcl/` |
 | Raku | 747 | `perl6/` |
@@ -28,7 +28,7 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | PHP | 1182 | `php/` |
 | F# | 1026 | `fsharp/` |
 | CSS | 68 | `css/` |
-| **Gesamt** | **26692** | |
+| **Gesamt** | **26694** | |
 
 ## Vercel-Preview
 
