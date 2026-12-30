@@ -19,16 +19,16 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | Shell | 2320 | `shell/` |
 | Tcl | 3187 | `tcl/` |
 | Raku | 770 | `perl6/` |
-| Ruby | 1474 | `ruby/` |
+| Ruby | 1475 | `ruby/` |
 | Lua | 1421 | `lua/` |
-| Go | 781 | `go/` |
+| Go | 782 | `go/` |
 | Java | 1083 | `java/` |
 | C | 979 | `c/` |
 | C++ | 1103 | `cpp/` |
 | PHP | 1195 | `php/` |
 | F# | 1039 | `fsharp/` |
 | CSS | 68 | `css/` |
-| **Gesamt** | **26960** | |
+| **Gesamt** | **26962** | |
 
 ## Vercel-Preview
 
