@@ -1,25 +1,36 @@
 name: Update abstraction counts
 on:
-  # Batch script publications; count the latest gateway1 branch on each run.
-  schedule:
-    - cron: '2-57/5 * * * *'
   push:
-    branches: [main, gateway1-abstractions]
+    branches: [gateway1-abstractions]
     paths:
+      - 'javascript/**'
+      - 'perl5/**'
+      - 'powershell/**'
+      - 'python/**'
+      - 'shell/**'
+      - 'tcl/**'
+      - 'perl6/**'
+      - 'ruby/**'
+      - 'lua/**'
+      - 'go/**'
+      - 'java/**'
+      - 'c/**'
+      - 'cpp/**'
+      - 'php/**'
+      - 'fsharp/**'
+      - 'css/**'
       - '.github/workflows/update-abstraction-counts.yml'
   workflow_dispatch:
 permissions:
   contents: write
 concurrency:
   group: abstraction-counts-gateway1
-  queue: single
   cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
         with:
           ref: gateway1-abstractions
       - name: Recompute and publish counts
