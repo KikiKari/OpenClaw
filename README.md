@@ -24,11 +24,11 @@ Die Tabelle wird aus den versionierten Dateien automatisch aktualisiert. Details
 | Go | 759 | `go/` |
 | Java | 1066 | `java/` |
 | C | 962 | `c/` |
-| C++ | 1083 | `cpp/` |
-| PHP | 1179 | `php/` |
-| F# | 1022 | `fsharp/` |
+| C++ | 1084 | `cpp/` |
+| PHP | 1180 | `php/` |
+| F# | 1023 | `fsharp/` |
 | CSS | 68 | `css/` |
-| **Gesamt** | **26656** | |
+| **Gesamt** | **26659** | |
 
 ## Vercel-Preview
 
