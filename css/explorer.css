@@ -1,0 +1,168 @@
+/* abstraction-provenance: {"artifact_sha256": "8e823729bcb0b97292fc9946d71df87a75532c5d458ee0cca1d80744600c2597", "source_sha256": "cf2bebb9405e64495fd24b63536fe1ff89b4007e908166541297b9c6fc2ee23e", "target_language": "css"} */
+/* explorer.html — portiert nach css */
+/* Quelle: html, Manager: explorer.html */
+/* Erzeugt: 2027-01-01 durch ABSTRACTIONS_MANAGER.py */
+
+body {
+    /* Keine spezifischen Stile im HTML vorhanden, daher bleibt der Body leer */
+}
+
+header {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.brand {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.actions {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#svg-download, #html-download {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+main {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.intro {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#title {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#subtitle {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.snapshot {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.workspace {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.rail {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.map-column {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.toolbar {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#map-title {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#map-description {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#edge-context {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.canvas {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#map {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.zoom button {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.legend span {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.risk {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.transit {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.focus {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.existing {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.proposed {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.unknown {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.detail-panel {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.detail-heading h2 {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#trace-position {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.trace-navigation {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#trace {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.inspector {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.hidden {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.metadata details {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#metadata {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#assessment {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#footer {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#dialog {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+.close {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
+
+#dialog-content {
+    /* Keine spezifischen Stile im HTML vorhanden */
+}
