@@ -1,25 +1,7 @@
 name: Update abstraction counts
 on:
-  push:
-    branches: [gateway1-abstractions]
-    paths:
-      - 'javascript/**'
-      - 'perl5/**'
-      - 'powershell/**'
-      - 'python/**'
-      - 'shell/**'
-      - 'tcl/**'
-      - 'perl6/**'
-      - 'ruby/**'
-      - 'lua/**'
-      - 'go/**'
-      - 'java/**'
-      - 'c/**'
-      - 'cpp/**'
-      - 'php/**'
-      - 'fsharp/**'
-      - 'css/**'
-      - '.github/workflows/update-abstraction-counts.yml'
+  schedule:
+    - cron: '17 */3 * * *'
   workflow_dispatch:
 permissions:
   contents: write
@@ -39,9 +21,8 @@ jobs:
           set -eu
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for attempt in $(seq 1 12); do
-            git fetch origin gateway1-abstractions
-            git checkout --detach FETCH_HEAD
+          git fetch origin gateway1-abstractions
+          git checkout --detach FETCH_HEAD
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -63,12 +44,7 @@ jobs:
           readme.write_text(text, encoding="utf-8")
 
           PY
-            if git diff --quiet -- README.md; then exit 0; fi
-            git add -- README.md
-            git commit -m "docs: update abstraction counts"
-            if git push origin HEAD:gateway1-abstractions; then exit 0; fi
-            echo "Branch changed; recalculating counts ($attempt/12)"
-            sleep $((attempt * 5))
-          done
-          echo "::error::Could not publish counts after twelve attempts."
-          exit 1
+          if git diff --quiet -- README.md; then exit 0; fi
+          git add -- README.md
+          git commit -m "docs: update abstraction counts"
+          git push origin HEAD:gateway1-abstractions
