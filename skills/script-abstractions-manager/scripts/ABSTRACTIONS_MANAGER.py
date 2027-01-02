@@ -562,15 +562,17 @@ def render_markup(source, language, target):
     """Emit a document writer with separate markup and CSS structure operations."""
     if (language, target) == ('css', 'perl6'):
         lines = ['#!/usr/bin/env raku', 'sub MAIN(Str $path) {',
-                 '    my $out = open $path, :w, :enc<utf8>;', '    LEAVE $out.close;',
-                 "    sub block-start { $out.print('{') }",
-                 "    sub block-end { $out.print('}') }",
-                 "    sub separator { $out.print(';') }"]
+                 '    my $out = open $path, :w, :bin;', '    LEAVE $out.close;',
+                 "    sub block-start { $out.write(Buf.new(123)) }",
+                 "    sub block-end { $out.write(Buf.new(125)) }",
+                 "    sub separator { $out.write(Buf.new(59)) }"]
         ops = {'{':'block-start;', '}':'block-end;', ';':'separator;'}
-        for part in re.split(r'([{};])', source):
-            if part:
+        for part in re.split(r'([{};]|\r\n|\r|\n)', source):
+            if part in ("\r\n", "\r", "\n"):
+                lines.append("    $out.write(Buf.new(" + ",".join(map(str, part.encode())) + "));")
+            elif part:
                 literal = part.replace('\\', '\\\\').replace("'", "\\'")
-                lines.append('    ' + ops.get(part, "$out.print('" + literal + "');"))
+                lines.append('    ' + ops.get(part, "$out.write('" + literal + "'.encode('utf8'));"))
         return '\n'.join(lines + ['}', ''])
     if (language, target) == ('html', 'c'):
         lines = ['#include <stdio.h>', 'static void tag(FILE *out, const char *body) {',
