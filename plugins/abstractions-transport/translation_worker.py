@@ -181,6 +181,12 @@ def main():
         if len(raw) > MAX_REQUEST_BYTES:
             raise ValueError("request exceeds limit")
         job = json.loads(raw)
+        if isinstance(job, dict) and "source_transfer" in job:
+            from source_transfer import restore
+            try:
+                restore(job, args.node)
+            except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+                raise TranslationFailure("source_transfer_failed") from exc
         response = translate(job, args.node, os.environ.get("OPENROUTER_API_KEY", ""))
         response["diagnostic_contract"] = "provider-errors-v2"
         encoded = json.dumps(response, ensure_ascii=False).encode("utf-8")

@@ -4,6 +4,7 @@ from __future__ import annotations
 # priority follows Linear: 1 urgent, 2 high, 3 medium, 4 low.
 # action is an operational policy; a health observation alone never creates an issue.
 POLICIES = {
+    'source_transfer_failed': (2, 'verify_ssh_source_delivery'),
     'validation_tool_unavailable': (2, 'inspect_node_validator_installation'),
     'manager_validation_monitor': (3, 'inspect_manager_log_access_and_scan'),
     'language_compiler_unavailable': (3, 'inspect_language_toolchain_and_leave_compile_unverified'),
@@ -161,6 +162,7 @@ POLICIES = {
 
 # Technical guidance for classification and operational decisions.
 ISSUE_CATALOG_NOTES = {
+    'source_transfer_failed': 'SSH-Quelltransfer fehlgeschlagen. Zielbindung, Hostschluessel, Empfangsbefehl, freien Speicher, gzip und SHA-256 pruefen. Vor erneuter Zustellung Versuch abgleichen.',
     'watchdog_github_auth_unavailable': 'GitHub-Zugang oder Actions-Berechtigung für den Watchdog nicht verfügbar. Aktive Läufe bleiben hinsichtlich Frist und Stornierung ungeprüft; Zugriff wiederherstellen und denselben Workflow erneut erfassen.',
     'watchdog_github_response_invalid': 'GitHub lieferte keine auswertbare Workflow- oder Jobliste. Abfrage und Antwortschema prüfen; fehlende Daten nicht als leere Liste oder Erfolg interpretieren.',
     'watchdog_pagination_incomplete': 'Die Seitennavigation der Workflow- oder Jobabfrage wurde nicht vollständig abgeschlossen. Fehlende Seiten erneut abrufen; eine unvollständige Erfassung nicht als vollständige Überwachung ausweisen.',

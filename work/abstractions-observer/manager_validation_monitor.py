@@ -13,7 +13,7 @@ TRANSPORT_REASONS = frozenset({'provider_permission', 'provider_invalid_request'
     'provider_transport', 'provider_server_error', 'provider_http_error', 'provider_usage_limit',
     'provider_invalid_response', 'provider_response_too_large', 'provider_invalid_json',
     'provider_missing_fields', 'provider_incomplete_finish', 'provider_empty_content'})
-NODE_REASONS = frozenset({'worker_capacity','worker_unavailable','worker_job_already_admitted','node_process_restarted',
+NODE_REASONS = frozenset({'source_transfer_failed','worker_capacity','worker_unavailable','worker_job_already_admitted','node_process_restarted',
     'worker_invalid_response','source_correction_unsupported','source_correction_source_hash_mismatch',
     'source_correction_corrected_hash_mismatch','source_correction_rejected'})
 DETAIL_LINE = re.compile(r'^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\s*\|\s*WARNING\s*\|.*?\|\s*provider_detail node=(node[1-6]) model=([A-Za-z0-9_.:/-]{1,160}) provider=(openai|openrouter|ollama|docker) reason=([a-z_]+) http=(\d{1,3})$')

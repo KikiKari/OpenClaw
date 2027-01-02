@@ -107,6 +107,7 @@ ZIELSPRACHEN: Dict[str, Dict[str, str]] = {
 
 # Verzeichnisse und Muster, die nie eingelesen werden.
 AUSSCHLUSS: Tuple[str, ...] = (
+    "ssh-transfer/", "abstractions-inbox/",
     "node_modules/", "/.git/", "__pycache__/", "dist/", "build/", "vendor/",
     ".venv/", "site-packages/", "python-hardener-workspace/", ".artifacts/",
     "coverage/", ".next/", "target/", "/work/", "/backups/",

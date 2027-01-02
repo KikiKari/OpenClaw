@@ -6,6 +6,7 @@ Der Fehlerkatalog dokumentiert die im laufenden Observer-Code definierten Zustä
 
 | Fehlerzustand | Priorität | Maßnahmenkennung | Technische Einordnung und Vorgehen |
 | --- | --- | --- | --- |
+| `source_transfer_failed` | 2 | `verify_ssh_source_delivery` | SSH-Ziel, Gerätebindung, Hostschlüssel, Empfangsbefehl, Speicher, gzip und SHA-256 prüfen. Versuch vor Wiederholung abgleichen. |
 | `actions_node20_deprecated` | 3 | `review_action_runtime_upgrade` | Konkreten Lauf und dessen Ergebnis, Action und Version, gemeldete und verwendete Node-Laufzeit sowie Runner-Version ermitteln. Eine kompatible Action-Version anhand der Herstellerdokumentation bestimmen. Befund, Beleg und Handlungsoption dem Ticket zuordnen; Action und Laufstatus nicht pauschal annehmen. |
 | `batch_authenticated_delivery_pending` | 2 | `inspect_signed_encrypted_outbox_and_runner` | Gesamtergebnis und Freigaben prüfen; signierte und verschlüsselte Outbox mit demselben Lauf und Versuch erneut zustellen, bis der Runner den Empfang bestätigt. |
 | `batch_authenticated_verification_failed` | 2 | `inspect_signature_identity_and_ciphertext` | Signatur, vertrauenswürdige Schlüsselidentität, Lauf, Versuch, Commit, Anfragebindung und Entschlüsselung prüfen; Ergebnis nicht veröffentlichen. Die Rückgabe muss an Anfrage, Lauf, Versuch und Workflow-Commit gebunden und mit den vorgesehenen kryptografischen Schlüsseln geprüft sein. Eine erfolgreiche Verbindung oder ein vorhandenes Artefakt allein belegt keine authentifizierte Gesamtrückgabe. |

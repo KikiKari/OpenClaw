@@ -72,7 +72,10 @@ export function createNodeCommand({ node, python, worker, spawnProcess = spawn,
         typeof job.job_id !== 'string' || !job.job_id ||
         typeof job.attempt_id !== 'string' || !job.attempt_id ||
         typeof job.target_language !== 'string' || !job.target_language.trim()) throw new Error('invalid job');
-    const correctionError = validateSourceContract(job);
+    // The Python worker validates both digests after bounded decompression.
+    const correctionError = job.source_transfer === 'ssh-gzip-v1' &&
+      job.source_text === undefined && job.original_source_text === undefined
+      ? null : validateSourceContract(job);
     const bytes = Buffer.from(JSON.stringify(job));
     if (bytes.length > MAX_REQUEST) throw new Error('request too large');
     const key = JSON.stringify([job.job_id, job.attempt_id]);
@@ -131,7 +134,7 @@ export function createNodeCommand({ node, python, worker, spawnProcess = spawn,
             'provider_rate_limit', 'provider_invalid_request', 'provider_model_unavailable', 'provider_server_error',
             'provider_timeout', 'provider_transport', 'provider_invalid_response', 'provider_http_error',
             'provider_response_too_large', 'provider_invalid_json', 'provider_missing_fields', 'provider_incomplete_finish', 'provider_empty_content',
-            'worker_failed', 'worker_input_or_system', 'worker_invalid_job', 'worker_node_mismatch',
+            'worker_failed', 'worker_input_or_system', 'source_transfer_failed', 'worker_invalid_job', 'worker_node_mismatch',
             'worker_credential_missing', 'worker_invalid_settings', 'provider_usage_limit']);
           try {
             const failure = JSON.parse(Buffer.concat(output).toString('utf8'));

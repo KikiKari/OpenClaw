@@ -26,7 +26,7 @@ Der Observer-Agent verwendet OpenRouter Auto unabhängig von der Übersetzungsmo
 
 ## Quelleninventar und Identität
 
-`git_source_inventory.py` und der Manager erfassen konfigurierte Repository-Branches, darunter OpenClaw, Projects und Onboarding. Im Gateway-Betrieb kommen geeignete Workspace-Dateien rekursiv hinzu. `work` und `backups` sind auf jeder Ebene ausgeschlossen; weitere Filter betreffen Abhängigkeiten, Zustand, geschützte Inhalte, bereits erfasste Repositorybäume und Ausgabepools. Inhaltsgleiche Quellen werden dedupliziert. Quellen über 200.000 Bytes bleiben im Inventar sichtbar und werden nicht an Modelle geschickt.
+`git_source_inventory.py` und der Manager erfassen konfigurierte Repository-Branches, darunter OpenClaw, Projects und Onboarding. Im Gateway-Betrieb kommen geeignete Workspace-Dateien rekursiv hinzu. `work` und `backups` sind auf jeder Ebene ausgeschlossen; weitere Filter betreffen Abhängigkeiten, Zustand, geschützte Inhalte, bereits erfasste Repositorybäume und Ausgabepools. Inhaltsgleiche Quellen werden dedupliziert. Beide Manager akzeptieren Quellen bis einschliesslich 100.000.000 Byte.
 
 Commitgebundene Quellbäume unter `git/quellen/` sind Eingaben mit Herkunft und keine bearbeitbaren Gateway-Dokumentationskopien. Inventar und Arbeitsfortschritt werden getrennt geführt. Vor Übersetzung bindet der Quellvertrag Repository, Pfad, Commit und SHA-256; geänderte Bytes werden nicht unter einer alten Identität ausgeführt. Erfasste Zugangsdaten führen zum Ausschluss der konkreten Quellfassung. Ausschlussdatensätze enthalten Herkunft und Hash, keine Secretwerte oder Quelltexte.
 
@@ -66,7 +66,15 @@ Der separate Docker-Modellkoordinator verwendet TCP-Port 18793 und nicht gestrea
 
 ## Dauerhafter Gateway-Transport
 
-`gateway_transport.py` sendet vollständige Quell-Ziel-Aufträge über die Gateway-authentifizierte Route `/plugins/abstractions-transport`. Das Plugin bindet Geräteidentität, Auftrag, Versuch, Anfragehash und Antwort. `ABSTRACTIONS_NODE`, `ABSTRACTIONS_PYTHON` und `ABSTRACTIONS_WORKER` bestimmen den lokalen Worker.
+### Große Quellen über SSH
+
+Die Quellgrenze beträgt 100.000.000 Byte vor Kompression. Überschreitet die serialisierte Worker-Anfrage einschließlich Metadaten 2.000.000 Byte, überträgt der Manager die UTF-8-Quelle mit gzip über SSH. Die Steuerung übermittelt nur die Referenz mit Versuch, Ziel und SHA-256. Der Empfänger prüft Ziel, Größe und Hash. Der Worker prüft die Quelle erneut, wendet ausschließlich die zulässige BOM-Korrektur an und entfernt das übernommene Paket.
+
+Jeder Manager nutzt einen eigenen Schlüssel und eine feste Zuordnung von Geräte-ID, SSH-Alias und geprüftem Hostschlüssel. Nur der Empfangsbefehl ist freigegeben. Bei `source_transfer_failed` Gerätezuordnung, Hostschlüssel, Empfangsberechtigung, Speicher und Prüfsumme abgleichen. Vor einem neuen Versuch den Auftragsstatus prüfen. Bei ausbleibender Worker-Übernahme können Pakete im Eingang verbleiben.
+
+Die Grenze gilt für den Quelltransport. Modellkontext, Ausgabekapazität und Antwortgrenze von 4.000.000 Byte bleiben eigenständig. Der eigenständige Docker-Manager nutzt bei direkter Inferenz keinen Worker-Transport. Der Veröffentlichungstakt beträgt drei Stunden für den Gateway und vier Stunden für Docker.
+
+`gateway_transport.py` sendet Quell-Ziel-Aufträge mit eingebetteter Quelle oder SSH-Referenz über die Gateway-authentifizierte Route `/plugins/abstractions-transport`. Das Plugin bindet Geräteidentität, Auftrag, Versuch, Anfragehash und Antwort. `ABSTRACTIONS_NODE`, `ABSTRACTIONS_PYTHON` und `ABSTRACTIONS_WORKER` bestimmen den lokalen Worker.
 
 `node-command.mjs` speichert Versuche atomar unter `ABSTRACTIONS_TRANSPORT_STATE_DIR` oder `~/.openclaw/abstractions-transport/<node>/`. Ein bei Wiederanlauf als `running` gespeicherter Versuch wird `unknown` mit `node_process_restarted`. Ein Verbindungsverlust führt zur Abfrage desselben Versuchs am selben Gerät; weder erneuter Versand noch Node-Wechsel erfolgen allein wegen eines Timeouts. Terminale Ergebnisse und Freigabe bleiben getrennt. Die Workerdiagnose `provider-errors-v2` ist eine Vertragskennung; fehlende oder abweichende Kennungen erzeugen eigene Befunde und ersetzen keinen Dateihashvergleich.
 

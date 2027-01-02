@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import logging
+import subprocess
 import os
 import re
 from pathlib import Path
@@ -19,6 +20,47 @@ import uuid
 from model_phases import can_retry_failed
 
 
+def stage_source(job):
+    """Send only the original document to an operator-pinned SSH destination."""
+    import gzip
+    import hashlib
+    node = job["selected_node"]
+    if not re.fullmatch(r"node[1-6]", node):
+        raise ValueError("invalid node")
+    prefix = "ABSTRACTIONS_SSH_" + node.upper()
+    directory = Path(__file__).resolve().parent / "ssh-transfer"
+    config = directory / "config"
+    mapping = json.loads((directory / "devices.json").read_text(encoding="utf-8")) if config.exists() else {}
+    alias = node if node in mapping else os.getenv(prefix, "")
+    if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", alias) or mapping.get(node, os.getenv(prefix + "_DEVICE")) != job["selected_device_id"]:
+        raise ValueError("missing pinned SSH mapping")
+    wire = dict(job)
+    source = wire.pop("source_text")
+    raw = wire.pop("original_source_text", source).encode("utf-8")
+    sha = hashlib.sha256(raw).hexdigest()
+    if len(raw) > 100_000_000 or sha != job["source_sha256"]:
+        raise ValueError("invalid source")
+    if "source_contract_version" in job:
+        if (job["source_contract_version"] != 2 or job.get("correction_rule") != "strip_utf8_bom_v1"
+                or job["source_language"] != "python" or not raw.startswith(b"\xef\xbb\xbf")
+                or raw[3:] != source.encode() or hashlib.sha256(raw[3:]).hexdigest() != job["payload_sha256"]):
+            raise ValueError("invalid correction")
+    elif raw != source.encode():
+        raise ValueError("unexpected source correction")
+    wire["source_transfer"] = "ssh-gzip-v1"
+    if len(json.dumps(wire).encode()) > 1_990_000:
+        raise ValueError("metadata too large")
+    attempt = str(uuid.UUID(job["attempt_id"]))
+    header = (node + " " + attempt + " " + sha + "\n").encode()
+    result = subprocess.run(["ssh", *(["-F", str(config)] if config.exists() else []), "-T", "-oBatchMode=yes", "-oStrictHostKeyChecking=yes",
+                             "-oClearAllForwardings=yes", alias, "abstractions-receive"],
+                            input=header + gzip.compress(raw, compresslevel=1), stdout=subprocess.PIPE,
+                            check=True, timeout=600)
+    if result.stdout.strip() != sha.encode():
+        raise ValueError("invalid SSH receipt")
+    return wire
+
+
 class TransportUnresolved(RuntimeError):
     pass
 
@@ -28,7 +70,7 @@ FAILURE_REASONS = frozenset(('provider_billing', 'provider_authentication', 'pro
     'provider_timeout', 'provider_transport', 'provider_invalid_response', 'provider_http_error',
     'provider_response_too_large', 'provider_invalid_json', 'provider_missing_fields',
     'provider_incomplete_finish', 'provider_empty_content', 'provider_usage_limit',
-    'worker_failed', 'worker_input_or_system', 'worker_invalid_job', 'worker_node_mismatch',
+    'worker_failed', 'worker_input_or_system', 'source_transfer_failed', 'worker_invalid_job', 'worker_node_mismatch',
     'worker_credential_missing', 'worker_invalid_settings', 'worker_response_too_large', 'worker_exit_nonzero',
     'worker_unavailable', 'worker_job_already_admitted', 'worker_capacity', 'node_process_restarted',
     'worker_invalid_response', 'source_correction_unsupported', 'source_correction_source_hash_mismatch',
@@ -191,8 +233,19 @@ class GatewayTransport:
             raise TransportUnresolved('attempt requires reconciliation')
         status = None
         if fresh:
+            wire = original
+            envelope = {'node': original['selected_node'], 'device_id': original['selected_device_id'],
+                        'request': {'operation': 'execute', 'job': original}}
+            if len(json.dumps(envelope, ensure_ascii=False).encode()) > 2_000_000:
+                try:
+                    wire = stage_source(original)
+                except (KeyError, ValueError, OSError, subprocess.SubprocessError) as error:
+                    entry.update(status='failed', failure_reason='source_transfer_failed',
+                                 failed_at=time.time(), released=True)
+                    self.save(self.state)
+                    raise TransportUnresolved('worker_failed:source_transfer_failed') from error
             try:
-                status = self._request(original['selected_node'], {'operation': 'execute', 'job': original},
+                status = self._request(original['selected_node'], {'operation': 'execute', 'job': wire},
                                        original['selected_device_id'])
             except TransportUnresolved:
                 pass  # The request may have been accepted. Query, never resend.
