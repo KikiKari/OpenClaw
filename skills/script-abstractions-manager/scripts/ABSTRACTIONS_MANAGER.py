@@ -111,7 +111,7 @@ AUSSCHLUSS: Tuple[str, ...] = (
     ".venv/", "site-packages/", "python-hardener-workspace/", ".artifacts/",
     "coverage/", ".next/", "target/", "/work/", "/backups/",
 )
-MAX_BYTES = 200_000
+MAX_BYTES = 100_000_000
 
 # Reihenfolge der Ausweichmodelle. Geprueft gegen das Konto: die Anbieter von
 # OpenAI und Anthropic sind dort ueber die Privatsphaere-Einstellung
@@ -558,6 +558,36 @@ def _modell_code_bereinigen(text: str, zielsprache: str) -> str:
     return code
 
 
+def render_markup(source, language, target):
+    """Emit a document writer with separate markup and CSS structure operations."""
+    if (language, target) == ('css', 'perl6'):
+        lines = ['#!/usr/bin/env raku', 'sub MAIN(Str $path) {',
+                 '    my $out = open $path, :w, :enc<utf8>;', '    LEAVE $out.close;',
+                 "    sub block-start { $out.print('{') }",
+                 "    sub block-end { $out.print('}') }",
+                 "    sub separator { $out.print(';') }"]
+        ops = {'{':'block-start;', '}':'block-end;', ';':'separator;'}
+        for part in re.split(r'([{};])', source):
+            if part:
+                literal = part.replace('\\', '\\\\').replace("'", "\\'")
+                lines.append('    ' + ops.get(part, "$out.print('" + literal + "');"))
+        return '\n'.join(lines + ['}', ''])
+    if (language, target) == ('html', 'c'):
+        lines = ['#include <stdio.h>', 'static void tag(FILE *out, const char *body) {',
+                 "    fputc('<', out); fputs(body, out); fputc('>', out);", '}',
+                 'int main(int argc, char **argv) {', '    if (argc != 2) return 2;',
+                 '    FILE *out = fopen(argv[1], "wb");', '    if (!out) return 1;']
+        for part in re.split(r'(<[^<>]*>)', source):
+            if not part:
+                continue
+            markup = part.startswith('<') and part.endswith('>')
+            value = (part[1:-1] if markup else part).encode()
+            literal = '"' + ''.join(chr(x) if 32 <= x < 127 and x not in (34,63,92)
+                                    else '\\%03o' % x for x in value) + '"'
+            lines.append('    tag(out, ' + literal + ');' if markup else '    fputs(' + literal + ', out);')
+        return '\n'.join(lines + ['    int failed = ferror(out);', '    return fclose(out) || failed;', '}', ''])
+
+
 def modell_fragen(quelle: str, quellsprache: str, zielsprache: str,
                   name: str, schluessel: str, modellphase=None) -> Optional[str]:
     """
@@ -583,9 +613,15 @@ def modell_fragen(quelle: str, quellsprache: str, zielsprache: str,
     else:
         modelle = [override] if override else MODELLE
 
+    rendered = render_markup(quelle, quellsprache, zielsprache)
+    if rendered is not None and erzeugnis_pruefen(rendered, zielsprache, quelle)[0]:
+        return rendered
     from model_provider import resolve_model
+    blocked = set()
     for modell in modelle:
         api_url, provider_modell, credential, provider = resolve_model(modell, schluessel)
+        if provider in blocked:
+            continue
         if provider in ("openai", "openrouter") and not credential:
             logger.warning("%s -> %s: Zugang für %s fehlt", name, zielsprache, provider)
             continue
@@ -609,17 +645,21 @@ def modell_fragen(quelle: str, quellsprache: str, zielsprache: str,
             try:
                 with urllib.request.urlopen(anfrage, timeout=ZEITLIMIT) as antwort:
                     daten = json.loads(antwort.read().decode("utf-8"))
-                inhalt = daten["choices"][0]["message"]["content"]
-                if inhalt and inhalt.strip():
-                    return _modell_code_bereinigen(inhalt, zielsprache)
-                logger.warning("%s -> %s: leere Antwort von %s", name, zielsprache, modell)
+                choice = daten["choices"][0]
+                text = choice["message"]["content"]
+                if choice.get("finish_reason") in (None, "stop") and isinstance(text, str) and text.strip():
+                    code = _modell_code_bereinigen(text, zielsprache)
+                    if erzeugnis_pruefen(code, zielsprache, quelle)[0]:
+                        return code
+                logger.warning("%s -> %s: unvollstaendige oder ungueltige Antwort von %s", name, zielsprache, modell)
+                break
             except urllib.error.HTTPError as fehler:
-                text = fehler.read().decode("utf-8", "replace")[:200]
-                logger.warning("%s -> %s: HTTP %s von %s (%s)",
-                               name, zielsprache, fehler.code, modell, text)
+                logger.warning("%s -> %s: HTTP %s von %s", name, zielsprache, fehler.code, modell)
+                if fehler.code == 402:
+                    blocked.add(provider)
                 if fehler.code in (400, 401, 402, 404):
                     break
-            except (urllib.error.URLError, TimeoutError, KeyError, json.JSONDecodeError) as fehler:
+            except (urllib.error.URLError, TimeoutError, KeyError, IndexError, TypeError, AttributeError, json.JSONDecodeError) as fehler:
                 logger.warning("%s -> %s: %s bei %s", name, zielsprache, type(fehler).__name__, modell)
             time.sleep(min(2 ** versuch, 20))
 
@@ -1286,10 +1326,24 @@ def bericht_schreiben(inventar: List[Dict], zustand: Dict, zaehler: Dict[str, in
         return False
 
 
-def veroeffentlichen(nachricht: str) -> bool:
+def publication_due(state, standalone, now):
+    interval = 14400 if standalone else 10800
+    start = state.get("modellzyklus", {}).get("start", 0)
+    return bool(state.get("ausstehende_veroeffentlichungen")) and (
+        now >= max(start, state.get("last_publication_attempt", 0)) + interval)
+
+
+def veroeffentlichen(nachricht: str, zustand=None) -> bool:
     """Veroeffentlicht vorgemerkte Erzeugnisse einzeln und wiederholbar."""
     from github_publisher import publish_pending, synchronize_checkout
-    zustand = zustand_laden()
+    if zustand is None:
+        zustand = zustand_laden()
+    standalone = os.environ.get("ABSTRACTIONS_EXECUTION", "gateway").strip().lower() == "standalone"
+    if not publication_due(zustand, standalone, time.time()):
+        logger.info("Veroeffentlichung bis zum naechsten Zeitfenster vorgemerkt")
+        return True
+    zustand["last_publication_attempt"] = time.time()
+    zustand_speichern(zustand)
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("ABSTRACTIONS_PUSH_TOKEN") or ""
     ergebnis = publish_pending(ABSTRACTIONS_REPO, zustand, zustand_speichern, token,
                                sync=synchronize_checkout)
@@ -1443,6 +1497,8 @@ def main() -> int:
             return 2
         uebergrosse_gesehen = set()
         def lauf(node, phase, ende):
+            if publication_due(zustand, False, time.time()):
+                veroeffentlichen("auto: gespeicherte Uebersetzungen", zustand)
             dispatcher.phase_node = node
             logger.info('Modellphase %s auf %s', phase, node)
             return uebersetzen(inventar, zustand, prioritaet, argumente.anzahl,
@@ -1456,6 +1512,8 @@ def main() -> int:
         from model_phases import run_gateway_cycle
         uebergrosse_gesehen = set()
         def standalone_lauf(node, phase, ende):
+            if publication_due(zustand, True, time.time()):
+                veroeffentlichen("auto: gespeicherte Uebersetzungen", zustand)
             logger.info('Modellphase %s im eigenstaendigen Betrieb', phase)
             return uebersetzen(inventar, zustand, prioritaet, argumente.anzahl,
                                False, schluessel, state_saver=zustand_speichern,
